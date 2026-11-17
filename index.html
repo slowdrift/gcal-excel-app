@@ -947,6 +947,14 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .rv-unit-last { font-size: 0.78rem; color: var(--text-muted); font-family: 'Space Mono', monospace; }
 .rv-unit-sub { font-size: 0.78rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rv-unit .rv-items { padding: 2px 12px 6px; }
+/* 業務報告：90日以上報告のない課の欄（v1.21.0） */
+.rv-joint { background: rgba(255,165,0,0.15); color: #c77700; }
+.rv-stale-body { padding: 0 12px 12px; }
+.rv-stale-body .rv-sec-title { margin-top: 14px; }
+.rv-stale-list { display: flex; flex-direction: column; }
+.rv-stale-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 2px; border-bottom: 1px solid var(--border); font-size: 0.85rem; color: var(--text); }
+.rv-stale-name { font-weight: 700; word-break: break-word; }
+.rv-stale-meta { font-size: 0.78rem; color: var(--text-muted); }
 /* 前年比較：未登録のカード */
 .rv-miss-list { display: flex; flex-direction: column; gap: 8px; }
 .rv-miss-card { display: grid; grid-template-columns: 230px 1fr; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid rgba(255,165,0,0.45); border-left: 4px solid #ffa500; border-radius: 8px; background: rgba(255,165,0,0.05); font-size: 0.85rem; color: var(--text); }
@@ -1006,7 +1014,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   <div class="header-row">
     <h1>Googleカレンダー → Excel 変換<span class="header-suffix">（Webアプリ）</span></h1>
     <div class="header-actions">
-      <div class="header-version" onclick="showChangelog()" title="クリックで更新履歴を表示">v1.20.0&nbsp;&nbsp;•&nbsp;&nbsp;2026-11-09</div>
+      <div class="header-version" onclick="showChangelog()" title="クリックで更新履歴を表示">v1.21.0&nbsp;&nbsp;•&nbsp;&nbsp;2026-11-15</div>
       <button type="button" class="hdr-btn" id="themeBtn" onclick="toggleTheme()" title="ダーク／ライトを切り替え">🌙</button>
       <button type="button" class="hdr-btn" id="navReviewBtn" onclick="toggleView('review')" title="月別の振り返り（テスト運用中）">📈 振り返り<span class="test-badge">テスト</span></button>
       <button type="button" class="hdr-btn" id="navSettingsBtn" onclick="toggleView('settings')" title="一度決めたらあまり変えない設定">⚙ 設定</button>
@@ -1432,7 +1440,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
         <input type="checkbox" id="dandoriLinkChk" onchange="setDandoriLink(this.checked)" style="width:auto;margin:0">
         出力画面に「📤 段取り管理アプリ用ファイルを保存」ボタンを出す
       </label>
-      <p class="hint" style="margin-top:8px;margin-bottom:0">段取り管理アプリを使っている人向けです。押すと、今日から6か月先までの「段取り対象」（上の 📈 段取り対象の判定 で決めた予定）を、段取り管理アプリの「📥 カレンダーアプリから取り込み」で読み込めるファイル（JSON）に保存します。<br>Google API で接続したときだけ使えます。ファイルには担当者名・内線が入りますが、ダウンロード先に保存されるだけで、どこにも送信しません。<br>この設定はこのブラウザだけのもので、設定ファイルの保存・復元には含まれません。</p>
+      <p class="hint" style="margin-top:8px;margin-bottom:0">段取り管理アプリを使っている人向けです。押すと、今日から6か月先までの「段取り対象」（上の 📈 段取り対象の判定 で決めた予定）を、段取り管理アプリの「＋ 予定 ▾」→「📥 GCalツールのファイルを取り込む」で読み込めるファイル（JSON）に保存します。<br>Google API で接続したときだけ使えます。ファイルには担当者名・内線が入りますが、ダウンロード先に保存されるだけで、どこにも送信しません。<br>この設定はこのブラウザだけのもので、設定ファイルの保存・復元には含まれません。</p>
       <!-- v1.20.0：連携だけに使う語。ONの人にだけ見せる（renderDandoriLinkUI で切り替え） -->
       <div id="dandoriExportKwWrap" hidden style="margin-top:14px">
         <label for="dandoriExportKw" class="kw-field-label">段取り管理アプリ用ファイルにだけ入れる語</label>
@@ -1750,7 +1758,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
           <h4>タブの内容</h4>
           <ul>
             <li><strong>概要</strong>：予定の総数・業務報告（項目数）・段取り対象を数字のカードで表示し、前月（四半期なら前四半期）と前年同期との増減を ▲▼ で示します。その下に<strong>注目ポイント</strong>（前年同期との大きな差、2回以上報告のある課のうち90日以上報告のない課、前年同時期の行事のうち今年まだ無いもの）を自動で表示し、「見る →」で該当のタブへ移れます。月別の推移（今年度と前年度の棒グラフ）と、四半期・年度累計の詳細（開いて見る）もあります</li>
-            <li><strong>業務報告</strong>：説明欄から課・案件・担当者・内線・上席を読み取り、課ごとに報告回数・最終報告日・直近の案件を並べます。課の行を開くと、報告ごとの内容が見られます。2回以上報告のある課を上に、<strong>報告1回の課は最下部にまとめて</strong>表示します（回数は報告の回数。同じ日の報告で複数項目あっても1回）。同じ課・同じ案件の2回目以降には「再」が付きます</li>
+            <li><strong>業務報告</strong>：説明欄から課・案件・担当者・内線・上席を読み取り、課ごとに報告回数・最終報告日・直近の案件を並べます。課の行を開くと、報告ごとの内容が見られます。2回以上報告のある課を上に、<strong>報告1回の課は最下部にまとめて</strong>表示します（回数は報告の回数。同じ日の報告で複数項目あっても1回）。同じ課・同じ案件の2回目以降には「再」が付きます。いちばん下の「90日以上報告のない課」の欄を開くと、概要の注目ポイントで数えている課の一覧を確かめられます。単発で終わる課は「集計から外す」で外せます（このブラウザに保存され、「集計に戻す」で戻せます）。1つの項目に課・室・センター・事務所の名前が2つ以上ある報告は、合併の報告とみなして数えません（項目に「合併」の印が付きます。違うときは同じ欄の「合併ではない」で戻せます）</li>
             <li><strong>段取り</strong>：段取り対象の予定を日付順に一覧（場所・担当課・担当者・内線つき。月や年度で見るときは月ごとに区切ります）</li>
             <li><strong>前年比較</strong>：前年の同じ時期にあった段取り対象の予定を1件ずつ、今年の同じ日付の<strong>前後1か月</strong>で探します。見つからないものを「今年まだ登録がない行事（要確認）」として、「前年の日付 → 今年の目安（前年と同じ曜日の日）」とともにカードで表示します。見つかったものは「今年も登録済み」（開いて見る）に入ります。タイトルは年度・回数・日付・かっこ書き・法人の種類（例：「令和7年度」「R7」「第3回」「株式会社」）を除いて比べるので、表記が少し変わっても同じ行事と判定できます。「取締役会」「総会」など段取り対象のキーワードが両方に入っているときは、それを除いた部分（会社名・団体名など）で比べるので、「○○株式会社取締役会」と「△△株式会社取締役会」は別の行事として扱います</li>
             <li><strong>検索</strong>：タイトル・場所・説明欄をキーワードで検索（スペースで区切ると、すべてを含む予定に絞り込み）。期間は上の操作バーで切り替えます</li>
@@ -1781,7 +1789,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
             <li><strong>⚙設定 ＞ 🔗 段取り管理アプリ連携</strong> をONにした人にだけ、出力画面の ④ に「📤 段取り管理アプリ用ファイルを保存」ボタンが出ます（既定はOFF。OFFの人の画面は変わりません）</li>
             <li>押すと、<strong>今日から6か月先まで</strong>の段取り対象を <code>段取り取込用_YYYYMMDD.json</code> に保存します。押すたびにカレンダーから取り直します。タイトル（先頭の「●」も含めそのまま）・日時・場所・担当課・担当者・内線と、Googleの予定IDが入ります</li>
             <li>段取り対象のほかに、タイトルに「要望」「陳情」「面会」を含む予定もファイルに入れます（説明欄が空でも入れます。振り返りの段取り対象には数えません）。要らないものは段取り管理アプリ側で消してください。語は <strong>⚙設定 ＞ 🔗 段取り管理アプリ連携</strong> の「段取り管理アプリ用ファイルにだけ入れる語」（ONにすると出ます）で変えられます</li>
-            <li>段取り管理アプリの「📤 データ ▾」→「📥 カレンダーアプリから取り込み」で読み込むと、🆕新規／似た予定あり／取り込み済み に分けて確認してから登録できます。同じ予定は予定IDで見分けるので、何度保存して取り込んでも二重にはなりません</li>
+            <li>段取り管理アプリの「＋ 予定 ▾」→「📥 GCalツールのファイルを取り込む」で読み込むと、🆕新規／似た予定あり／取り込み済み に分けて確認してから登録できます。一度取り込んだ予定は予定IDで見分けるので、もう一度取り込んでも二重にはなりません。ただし、段取り管理アプリで消した予定と、カレンダーで作り直した予定は「🆕新規」に戻ります。要らないものはチェックを外してから取り込んでください</li>
             <li><strong>Google API で接続したときだけ</strong>使えます（.ics ファイルでは予定IDが取れないため）</li>
           </ul>
         </div>
@@ -1930,7 +1938,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
           <ul>
             <li>処理ログを確認（<span class="tag">📅 除外された予定</span> <span class="tag">🔁 重複・非表示</span> など）</li>
             <li>除外ルールに当たっていないか確認：タイトルが「※」で始まる／「床屋」「散髪」を含む／終日予定／平日の祝日にある予定 など（「ブロック」は除外されず「予定あり」に変換）</li>
-            <li>同じ時間に3件以上重なると、3件目以降は非表示になり、1件目に「◆非表示予定あり◆」が付きます</li>
+            <li>同じ時間に2件重なると、2件目は右の列に出ます（先の予定の途中から始まる予定も、始まる時刻の位置から出ます）。3件以上重なると、3件目以降は非表示になり、1件目に「◆非表示予定あり◆」が付きます</li>
             <li>17時以降の予定は「時間外」4行に入り、5件目以降は非表示になります</li>
           </ul>
 
@@ -2889,7 +2897,65 @@ function rvParseItem(text) {
   // 担当者：案件のかっこの後ろ。かっこが無い書き方（○○課　○○係長）なら、課・上席以外の語
   //   ただし内線も無い文（例「○○課の説明」）は担当者の書き方ではないので空欄にし、原文だけ残す
   const staff = mSub ? after.trim() : (ext ? tokens.filter(x => x !== ka && !seniors.includes(x)).join(' ') : '');
-  return { senior, ka, subject, staff, ext, raw, titleOnly, bySenior };
+  // 合併・合同の報告か（v1.21.0）：案件のかっこより前に、課・室・センター・事務所の名前が2つ以上ある
+  const units = rvUnitNames(before);
+  return { senior, ka, subject, staff, ext, raw, titleOnly, bySenior, units, joint: units.length >= 2 };
+}
+// 文の中の課・室・センター・事務所の名前を、書かれた順に重複なしで返す（合併の報告を見分けるため。v1.21.0）
+//   区切りは空白・読点・中黒・スラッシュと、課名の直後の「と」「及び」。区切りの字は問わない（2026-11-15 利用者）
+//   「局」「本部」「事務局」は課の上の組織のことが多いので数えない。「○○課長」など役職で終わる語も数えない
+const RV_JOINT_UNIT_RE = /(課|室|センター|事務所)$/;
+function rvUnitNames(text) {
+  const t = String(text || '').replace(/(課|室|センター|事務所)(と|及び|および|並びに|ならびに)/g, '$1 ');
+  const out = [];
+  for (let tk of t.split(/[\s　、,，・･／\/]+/).filter(Boolean)) {
+    const m = tk.match(RV_SENIOR_HEAD_RE);                 // 「総務部長人事課」→「人事課」
+    if (m && m[0].length < tk.length) tk = tk.slice(m[0].length);
+    const u = tk.match(RV_JOINT_UNIT_RE);
+    if (u && tk.length > u[0].length && !out.includes(tk)) out.push(tk);   // 「課」1字だけの語は名前ではない
+  }
+  return out;
+}
+// 「90日以上報告のない課」の計算（v1.21.0 で app.js から移した。画面に触れない計算だけ）
+//   reports：業務報告1回ごとの { date, items（rvParseReportItems の結果） }。end：期間の終わり（この日より前の報告だけ見る）
+//   opts.excluded：手で外した課の名前／opts.notJoint：「合併ではない」とした課の組み合わせ（units を「・」でつないだもの）
+//   対象は2回以上報告のあった課（1回きりの課まで数えると、年度で見たときに件数が膨らむだけで意味が薄いため）
+//   合併の報告は、どの課の回数にも数えない（単発で終わるものが多く、本当に注意する課が埋もれるため。FEEDBACK_v1 ②）
+function rvStaleReport(reports, end, opts = {}) {
+  const excluded = new Set(opts.excluded || []), notJoint = new Set(opts.notJoint || []);
+  const days = opts.days || 90;
+  const last = new Map(), times = new Map(), joints = new Map();
+  let jointItems = 0;
+  for (const rep of reports) {
+    if (rep.date >= end) continue;
+    const kas = new Set();
+    for (const it of rep.items) {
+      if (!it.ka || it.titleOnly) continue;
+      if (it.joint) {
+        const key = it.units.join('・');
+        if (!notJoint.has(key)) {
+          jointItems++;
+          const j = joints.get(key) || { key, count: 0, last: rep.date };
+          j.count++; if (j.last < rep.date) j.last = rep.date;
+          joints.set(key, j);
+          continue;
+        }
+      }
+      kas.add(it.ka);
+    }
+    kas.forEach(ka => {   // 同じ報告に同じ課が複数項目あっても1回
+      times.set(ka, (times.get(ka) || 0) + 1);
+      if (!last.has(ka) || last.get(ka) < rep.date) last.set(ka, rep.date);
+    });
+  }
+  const cand = [...last.entries()].filter(([ka, d]) => times.get(ka) >= 2 && (end - d) / 86400000 > days)
+    .sort((a, b) => a[1] - b[1]).map(([ka, d]) => ({ ka, last: d, times: times.get(ka) }));
+  return {
+    stale: cand.filter(x => !excluded.has(x.ka)),            // 数える課（古い順）
+    manual: cand.filter(x => excluded.has(x.ka)),            // 手で外していなければ数えていた課
+    joints: [...joints.values()].sort((a, b) => b.last - a.last),   // 合併と判定した報告（組み合わせごと）
+    jointItems,                                              // 合併と判定した報告の項目数
+  };
 }
 // 業務報告の説明欄 → 項目の配列（①②…で区切る。番号が無ければ全体で1項目）
 function rvParseReportItems(desc) {
@@ -3160,6 +3226,15 @@ for (const b of Object.values(EV_XF)) {
 
 
 const CHANGELOG = [
+  {
+    version: '1.21.0', date: '2026-11-15',
+    changes: [
+      { type: 'fix', text: '先の予定の途中から始まる予定（例：10:00〜12:00 の途中の 11:00 に始まる予定）が、Excel で隠れていた問題を直しました。同じ時刻に始まる2件と同じように、あとの予定を右の列に、始まる時刻の位置から出します（色の帯は先の予定の終わりまで。時刻の文字は実際のまま）。3件以上重なったときの3件目以降は、今までどおり「◆非表示予定◆」の印になります。運転手用の出力は変わりません' },
+      { type: 'change', text: '【テスト運用中】振り返りの「90日以上報告のない課」で、合併の報告（1つの項目に課名が2つ以上あるもの）を数えないようにしました。「📋 業務報告の履歴」のいちばん下の欄で、数えている課の一覧を確かめ、単発で終わる課を「集計から外す」で外せます（このブラウザに保存。戻すこともできます）。概要には「○課（手で外した ○課・合併の報告 ○件を除外）」と出ます' },
+      // quiet：連携のスイッチをONにした人だけが読む案内なので、お知らせバーには出さない
+      { type: 'fix', quiet: true, text: '【テスト運用中】段取り管理アプリ連携：案内に書いてある段取り管理アプリのボタン名を、今の名前（「＋ 予定 ▾」→「📥 GCalツールのファイルを取り込む」）に直しました。ヘルプの「何度取り込んでも二重になりません」の説明も、実際の動き（段取り管理アプリで消した予定と、カレンダーで作り直した予定は「新規」に戻る）に合わせました' },
+    ],
+  },
   {
     version: '1.20.0', date: '2026-11-09',
     changes: [
@@ -4071,7 +4146,7 @@ function renderRulesPreview() {
   html += '</ul>';
 
   html += '<div class="rpanel-cat">⑥ 同じ時間枠に予定が重なった場合 <span style="font-size:0.78rem;color:var(--text-muted)">→ 処理ログ 🔁</span></div><ul class="rpanel-ul">';
-  html += '<li>2件目 → 右列に分割して表示</li>';
+  html += '<li>2件目 → 右列に分割して表示（先の予定の途中から始まる予定も、始まる時刻の位置から右列に表示。色の帯は先の予定の終わりまで）</li>';
   html += '<li>3件目以降（右列も埋まっている場合）→ 非表示・1件目に「◆非表示予定あり◆」を表示 ※処理ログに記録</li>';
   html += '</ul>';
 
@@ -6107,6 +6182,29 @@ async function exportExcel(opts = {}) {
     const otEvsByDay = [[],[],[],[],[]];
     const mergeMap = new Map();
     const dupRight = new Set();
+    // 枠だけのセル（予定なし）の右列のスタイル。上の枠づくりのループと同じ分け方
+    function frameRightXf(row) {
+      const totMin = SH*60 + (row - (ro + BLKHDR)) * 15;
+      const hh = Math.floor(totMin/60), mm = totMin % 60;
+      if (hh === 12) return XF.dNoon;
+      if (hh === 13 && mm === 0) return XF.dTop;
+      return (hh > 13 || (hh === 13 && mm > 0)) ? XF.dPM : XF.dIn;
+    }
+    // 途中から始まる予定を右列に出せるか（v1.21.0）。topRow＝その時間を占めている先の予定の先頭行、row＝あとの予定の先頭行
+    //   出せるのは、先の予定が日中の枠にあり（9時前から続く予定は別の欄に書くので対象外）、右列の必要な行がすべて空いているとき
+    function staggerSpan(topRow, row, spanRows, col) {
+      const left = merges[mergeMap.get(`${topRow}_${col}`)];
+      const leftEnd = Math.min(left.r + left.rs - 1, ro + BLKHDR + SLOTS - 1);   // 17時以降の行には入れない
+      return Math.max(1, Math.min(spanRows, leftEnd - row + 1));
+    }
+    function staggerOk(topRow, row, spanRows, col) {
+      if (topRow === row || topRow < ro + BLKHDR) return false;
+      if (mergeMap.get(`${topRow}_${col}`) === undefined) return false;
+      const n = staggerSpan(topRow, row, spanRows, col);
+      for (let sr = 0; sr < n; sr++) if (dupRight.has(`${row+sr}_${col+1}`)) return false;
+      // 先の予定が同じ時刻の2件目とすでに左右に分かれている場合、その右列の行は dupRight に入っているので上で弾かれる
+      return true;
+    }
     const preEvsByDay = [[],[],[],[],[]];
     const wEnd = new Date(wStart); wEnd.setDate(wStart.getDate()+7);
 
@@ -6360,6 +6458,30 @@ async function exportExcel(opts = {}) {
             const visualLines = cellValNarrow.split('\n').reduce((acc, l) => acc + Math.max(1, Math.ceil([...l].length / 9)), 0);
             updateRowHeights(row, rightSpan, visualLines);
             addProcLog('🔁', `${dateTag}　右列に分割: 「${main}」`);
+          } else if (!drv && staggerOk(topRow, row, spanRows, col)) {
+            // v1.21.0：先の予定の途中から始まる2件目も、右列に出す（以前は「◆非表示予定◆」の印だけで、予定そのものは隠れていた）。
+            //   先の予定を左列だけに縮め、あとの予定を右列の「始まる時刻の行」から置く。
+            //   色の帯は先の予定の終わりまで（それより下は別の予定が2列で入ることがあり、重ねると壊れるため）。時刻の文字は実際のまま。
+            const mIdx = mergeMap.get(`${topRow}_${col}`);
+            const left = merges[mIdx];
+            if (left.cs === 2) {
+              left.cs = 1;
+              left.stag = true;   // 17時をまたぐ予定の行数を数える処理（下の A-5）で、縮めたあとも数えてもらう印
+              // 先の予定の先頭行の右セルは色付きだったので、枠の罫線だけのセルに戻す
+              setC(topRow, col + 1, null, frameRightXf(topRow), null);
+              // 左列だけになると1行に入る文字が減るので、行の高さを取り直す（切れ防止）
+              const lv = String(cells[topRow]?.[col]?.v || '');
+              updateRowHeights(topRow, left.rs, lv.split('\n').reduce((a, l) => a + Math.max(1, Math.ceil([...l].length / 9)), 0));
+            }
+            const rightSpan = staggerSpan(topRow, row, spanRows, col);
+            const cellValNarrow = [displayMain || main, timeStr].filter(Boolean).join('\n');
+            const calcFzNarrow = v => { const m=Math.max(...v.split('\n').map(l=>[...l].length)); return m>13?11:null; };
+            const dupXf = (s0 === 16) ? (EV_DUP13[xf.L] ?? xf.L) : (EV_DUP[xf.L] ?? xf.L);
+            setC(row, col+1, cellValNarrow, dupXf, evFc || null, calcFzNarrow(cellValNarrow), evEmph);
+            if (rightSpan > 1) merges.push({r:row, c:col+1, rs:rightSpan, cs:1});
+            for (let sr = 0; sr < rightSpan; sr++) dupRight.add(`${row+sr}_${col+1}`);
+            updateRowHeights(row, rightSpan, cellValNarrow.split('\n').reduce((acc, l) => acc + Math.max(1, Math.ceil([...l].length / 9)), 0));
+            addProcLog('🔁', `${dateTag}　右列に分割（途中から開始）: 「${main}」 ${timeStr}`);
           } else if (drv) {
             // 運転手用：隠さずに、その時間を占めている予定のセルへ書き足す（「◆非表示予定◆」の印は付けない）
             const addLines = [displayMain || main]; if (sub) addLines.push(sub); addLines.push(timeStr);
@@ -6448,7 +6570,7 @@ async function exportExcel(opts = {}) {
       for (const m of merges) {
         // 運転手用は、右列に分割した（幅1の）予定が17時をまたぐ場合も数える（時間外の予定と重ねて消さないため）。
         // 数えるのは日中から始まる予定だけ（土日欄の横長の結合などは、時間外より下の行なので除く）
-        if (drv ? (m.cs > 2 || (m.c !== col && m.c !== col + 1) || m.r >= otBase) : (m.c !== col || m.cs !== 2)) continue;
+        if (drv ? (m.cs > 2 || (m.c !== col && m.c !== col + 1) || m.r >= otBase) : (m.c !== col || (m.cs !== 2 && !m.stag))) continue;
         const mEnd = m.r + m.rs - 1;
         if (mEnd >= otBase) otOffset = Math.max(otOffset, mEnd - otBase + 1);
       }
@@ -6893,7 +7015,7 @@ async function exportDandoriImport() {
   // ファイルはダウンロード先に保存されるだけで、どこにも送信しない
   downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), name);
   const strong = data.events.filter(x => x.strong).length;
-  setLog('log3', `✓ ${name} を保存しました（${data.range.from}〜${data.range.to} の段取り対象 ${data.events.length}件${strong ? `・うち担当者表記あり ${strong}件` : ''}）。段取り管理アプリの「📥 カレンダーアプリから取り込み」で読み込んでください`, 'ok');
+  setLog('log3', `✓ ${name} を保存しました（${data.range.from}〜${data.range.to} の段取り対象 ${data.events.length}件${strong ? `・うち担当者表記あり ${strong}件` : ''}）。段取り管理アプリの「＋ 予定 ▾」→「📥 GCalツールのファイルを取り込む」で読み込んでください`, 'ok');
 }
 
 // 対象月の選択（初期値は前月＝予定が確定している最新の月）
@@ -7084,8 +7206,10 @@ function rvRenderOverview(out, p) {
   const big = (a, b, min) => b > 0 && Math.abs(a - b) >= Math.max(min, Math.round(b * 0.2));
   if (big(cur.total, ly.total, 5)) tips.push({ text: `予定の総数が${p.lyLabel}より <b>${Math.abs(cur.total - ly.total)}件${cur.total > ly.total ? '多い' : '少ない'}</b>` });
   if (big(cur.dandori, ly.dandori, 3)) tips.push({ text: `段取り対象が${p.lyLabel}より <b>${Math.abs(cur.dandori - ly.dandori)}件${cur.dandori > ly.dandori ? '多い' : '少ない'}</b>`, tab: 'dandori' });
-  const stale = rvStaleUnits(p.end);
-  if (stale.length) tips.push({ text: `2回以上報告のある課のうち、90日以上報告のない課が <b>${stale.length}課</b>（${escHtml(stale.slice(0, 3).join('、'))}${stale.length > 3 ? ' ほか' : ''}）`, tab: 'report' });
+  const staleInfo = rvStaleInfo(p.end), stale = staleInfo.stale.map(x => x.ka), staleNote = rvStaleExclNote(staleInfo);
+  // 除外したものがあるときは、数える課が0でも件数を出す（何を外したかを確かめられるように）
+  if (stale.length || staleNote) tips.push({ text: `2回以上報告のある課のうち、90日以上報告のない課が <b>${stale.length}課</b>`
+    + (stale.length ? `（${escHtml(stale.slice(0, 3).join('、'))}${stale.length > 3 ? ' ほか' : ''}）` : '') + escHtml(staleNote), tab: 'report' });
   html += '<div class="rv-sec-title">注目ポイント</div><ul class="rv-tips" id="rvTips">'
     + tips.map(t => `<li>${t.text}${t.tab ? ` <a href="#" onclick="rvSetTab('${t.tab}');return false">見る →</a>` : ''}</li>`).join('')
     + '<li class="rv-tip-pending" id="rvTipCompare">前年同時期の行事を照合しています…</li></ul>';
@@ -7146,19 +7270,51 @@ function rvRenderOverview(out, p) {
 }
 // 90日以上報告のない課（取得したデータのうち、期間の終わりまでに2回以上報告のあった課が対象）
 //   1回きりの課まで数えると、年度で見たときに件数が膨らむだけで意味が薄いため、定期的に報告している課に絞る
-function rvStaleUnits(end) {
-  const last = new Map(), times = new Map();
-  rvState.events.forEach(ev => {
-    if (!(ev.summary || '').includes('業務報告')) return;
-    const s = rvEvStart(ev);
-    if (s >= end) return;
-    const kas = new Set(rvParseReportItems(ev.description).filter(it => it.ka && !it.titleOnly).map(it => it.ka));
-    kas.forEach(ka => {   // 同じ報告に同じ課が複数項目あっても1回
-      times.set(ka, (times.get(ka) || 0) + 1);
-      if (!last.has(ka) || last.get(ka) < s) last.set(ka, s);
-    });
-  });
-  return [...last.entries()].filter(([ka, d]) => times.get(ka) >= 2 && (end - d) / 86400000 > 90).sort((a, b) => a[1] - b[1]).map(([k]) => k);
+//   v1.21.0（FEEDBACK_v1 ②）：合併の報告（課名が2つ以上ある項目）は数えない。手で外した課も数えない。計算は review-core.js の rvStaleReport
+//   手で外した課と、「合併ではない」とした組み合わせは、このブラウザに保存する（設定ファイルの保存・復元には入れない）
+const RV_STALE_EXCL_KEY = 'gcal_rv_stale_excluded', RV_NOT_JOINT_KEY = 'gcal_rv_not_joint';
+function rvLoadList(key) { try { const a = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch (e) { return []; } }
+function rvStaleInfo(end) {
+  const reports = rvState.events.filter(ev => (ev.summary || '').includes('業務報告'))
+    .map(ev => ({ date: rvEvStart(ev), items: rvParseReportItems(ev.description) }));
+  return rvStaleReport(reports, end, { excluded: rvLoadList(RV_STALE_EXCL_KEY), notJoint: rvLoadList(RV_NOT_JOINT_KEY) });
+}
+// 「（手で外した ○課・合併の報告 ○件を除外）」。除外が無ければ空文字
+function rvStaleExclNote(info) {
+  const parts = [info.manual.length && `手で外した ${info.manual.length}課`, info.jointItems && `合併の報告 ${info.jointItems}件`].filter(Boolean);
+  return parts.length ? `（${parts.join('・')}を除外）` : '';
+}
+// 一覧のボタンから呼ぶ。list＝'excl'（手で外した課）／'notJoint'（合併ではない組み合わせ）、on＝入れる／外す
+function rvStaleSet(btn, list, on) {
+  const key = list === 'excl' ? RV_STALE_EXCL_KEY : RV_NOT_JOINT_KEY;
+  const name = btn.dataset.name;
+  const cur = rvLoadList(key).filter(x => x !== name);
+  if (on) cur.push(name);
+  localStorage.setItem(key, JSON.stringify(cur));
+  renderReview();
+}
+let rvStaleOpen = false;
+function rvStaleToggle(open) { rvStaleOpen = open; }   // 「90日以上報告のない課」の欄を開いているか（ボタンを押して描き直しても閉じないように）
+function rvYMD(d) { return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; }
+// 業務報告の履歴のいちばん下に出す欄：数えている課の一覧と、外したもの（何を外したか確かめられないと、件数を信用できないため）
+function rvStaleBoxHtml(p) {
+  const info = rvStaleInfo(p.end);
+  const excl = rvLoadList(RV_STALE_EXCL_KEY), notJoint = rvLoadList(RV_NOT_JOINT_KEY);
+  if (!info.stale.length && !excl.length && !info.joints.length && !notJoint.length) return '';
+  const btn = (label, name, list, on) => `<button type="button" class="btn btn-secondary btn-sm" data-name="${escHtml(name)}" onclick="rvStaleSet(this,'${list}',${on})">${label}</button>`;
+  const row = (name, meta, b) => `<div class="rv-stale-row"><span class="rv-stale-name">${escHtml(name)}</span><span class="rv-stale-meta">${meta}</span>${b}</div>`;
+  const sec = (title, rows) => rows.length ? `<div class="rv-sec-title">${title}</div><div class="rv-stale-list">${rows.join('')}</div>` : '';
+  const manualNow = new Map(info.manual.map(x => [x.ka, x]));
+  let html = `<details class="rv-more rv-stale"${rvStaleOpen ? ' open' : ''} ontoggle="rvStaleToggle(this.open)">`
+    + `<summary>90日以上報告のない課（${info.stale.length}課）${escHtml(rvStaleExclNote(info))}</summary><div class="rv-stale-body">`
+    + `<p class="rv-foot" style="margin-top:0">${escHtml(p.label)}の終わりの時点で、2回以上報告があり、最後の報告から90日を超えた課です。単発で終わる課は「集計から外す」で外せます（このブラウザに保存され、次回も外したままです）。</p>`
+    + sec(`数えている課（${info.stale.length}課）`, info.stale.map(x => row(x.ka, `${x.times}回・最後 ${rvYMD(x.last)}`, btn('集計から外す', x.ka, 'excl', true))))
+    + sec(`手で外した課（${excl.length}課）`, excl.map(ka => { const x = manualNow.get(ka); return row(ka, x ? `${x.times}回・最後 ${rvYMD(x.last)}` : '今は90日以上の条件に当たりません', btn('集計に戻す', ka, 'excl', false)); }))
+    + sec(`合併と判定した報告（${info.jointItems}件）`, info.joints.map(j => row(j.key, `${j.count}件・最後 ${rvYMD(j.last)}`, btn('合併ではない', j.key, 'notJoint', true))))
+    + sec(`合併ではないとした組み合わせ（${notJoint.length}組）`, notJoint.map(k => row(k, '合併として外さず、今までどおり数えています', btn('合併に戻す', k, 'notJoint', false))))
+    + (info.joints.length ? '<p class="rv-foot">合併の判定：1つの項目の案件のかっこより前に、課・室・センター・事務所の名前が2つ以上あるもの。どの課の回数にも数えません。</p>' : '')
+    + '</div></details>';
+  return html;
 }
 
 // ── 業務報告の履歴（課ごと） ──────────────────────────
@@ -7192,11 +7348,14 @@ function rvReportHtml(list, p) {
   const tools = `<select onchange="rvSetReportSort(this.value)"><option value="count"${rvReportSort === 'count' ? ' selected' : ''}>報告回数の多い順</option><option value="last"${rvReportSort === 'last' ? ' selected' : ''}>最近報告した順</option></select>${rvCsvBtn('rvCsvReport')}`;
   let html = rvHead(`業務報告の履歴 <span class="rv-sub">${escHtml(p.label)}</span>`,
     [{ text: `${reports}回` }, { text: `${rows.length}項目` }, { text: `${arr.filter(g => g.ka !== NOKA).length}課` }], tools);
-  if (!rows.length) return html + `<div class="rv-empty">この期間に業務報告はありません。</div>`;
+  if (!rows.length) return html + `<div class="rv-empty">この期間に業務報告はありません。</div>` + rvStaleBoxHtml(p);
 
+  const notJointSet = new Set(rvLoadList(RV_NOT_JOINT_KEY));
+  // 合併の報告の印（90日の集計から外していることが、履歴の上でも分かるように）
+  const jointMark = x => x.joint && !notJointSet.has(x.units.join('・')) ? `<span class="rv-again rv-joint" title="課名が2つ以上あるので合併の報告とみなし、「90日以上報告のない課」には数えません（${escHtml(x.units.join('・'))}）">合併</span>` : '';
   const itemRows = items => items.slice().reverse().map(x => `<div class="rv-item">`
     + `<div class="rv-item-date">${rvMD(rvEvStart(x.ev))}</div>`
-    + `<div class="rv-item-main"><div>${escHtml(x.subject || x.raw)}${x.again ? '<span class="rv-again" title="同じ課・同じ案件の報告が期間内に複数回">再</span>' : ''}</div>`
+    + `<div class="rv-item-main"><div>${escHtml(x.subject || x.raw)}${x.again ? '<span class="rv-again" title="同じ課・同じ案件の報告が期間内に複数回">再</span>' : ''}${jointMark(x)}</div>`
     + `<div class="rv-meta">${escHtml([x.staff, x.ext && `内線${x.ext}`, x.senior && `上席：${x.senior}`].filter(Boolean).join('　'))}</div></div></div>`).join('');
   const maxN = Math.max(1, ...multi.map(g => g.times));
   const unitRow = g => {
@@ -7213,11 +7372,12 @@ function rvReportHtml(list, p) {
     // 報告1回の課：1行＝1課（課名・日付・案件・担当）でまとめて表示
     html += `<details class="rv-more rv-single" open><summary>報告1回の課（${single.length}課）</summary><div class="rv-items">`
       + single.map(g => g.items.map(x => `<div class="rv-item rv-item-unit"><div class="rv-item-date">${rvMD(rvEvStart(x.ev))}</div>`
-        + `<div class="rv-item-main"><div><b>${escHtml(g.ka)}</b>　${escHtml(x.subject || x.raw)}</div>`
+        + `<div class="rv-item-main"><div><b>${escHtml(g.ka)}</b>　${escHtml(x.subject || x.raw)}${jointMark(x)}</div>`
         + `<div class="rv-meta">${escHtml([x.staff, x.ext && `内線${x.ext}`, x.senior && `上席：${x.senior}`].filter(Boolean).join('　'))}</div></div></div>`).join('')).join('')
       + '</div></details>';
   }
   if (noka) html += `<details class="rv-more"><summary>${NOKA}（${noka.items.length}項目）</summary><div class="rv-items">${itemRows(noka.items)}</div></details>`;
+  html += rvStaleBoxHtml(p);
   html += `<p class="rv-foot">説明欄の「○○部長　○○課（案件）担当者（内線）」から読み取り、課ごとにまとめています。回数は報告の回数（同じ日の報告で複数項目あっても1回）です。課名が無く「総務部長（案件）」のような項目は、役職名を課の代わりにしてまとめます。課名が読み取れない項目は「${NOKA}」に入ります。`
     + (excluded ? `役職名だけの項目 ${excluded}件は集計から除いています。` : '') + '</p>';
   return html;
@@ -7456,6 +7616,8 @@ window.rvSetScope    = rvSetScope;
 window.rvOnPeriodChange = rvOnPeriodChange;
 window.rvSetTrend    = rvSetTrend;
 window.rvSetReportSort = rvSetReportSort;
+window.rvStaleSet = rvStaleSet;
+window.rvStaleToggle = rvStaleToggle;
 window.rvDoSearch    = rvDoSearch;
 window.rvSetTab      = rvSetTab;
 window.rvCsvReport   = rvCsvReport;
