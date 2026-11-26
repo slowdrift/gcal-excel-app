@@ -949,6 +949,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .rv-unit .rv-items { padding: 2px 12px 6px; }
 /* 業務報告：90日以上報告のない課の欄（v1.21.0） */
 .rv-joint { background: rgba(255,165,0,0.15); color: #c77700; }
+.rv-unk { background: rgba(148,163,184,0.18); color: var(--text-muted); font-weight: 400; }
 .rv-stale-body { padding: 0 12px 12px; }
 .rv-stale-body .rv-sec-title { margin-top: 14px; }
 .rv-stale-list { display: flex; flex-direction: column; }
@@ -1014,7 +1015,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   <div class="header-row">
     <h1>Googleカレンダー → Excel 変換<span class="header-suffix">（Webアプリ）</span></h1>
     <div class="header-actions">
-      <div class="header-version" onclick="showChangelog()" title="クリックで更新履歴を表示">v1.21.0&nbsp;&nbsp;•&nbsp;&nbsp;2026-11-15</div>
+      <div class="header-version" onclick="showChangelog()" title="クリックで更新履歴を表示">v1.23.0&nbsp;&nbsp;•&nbsp;&nbsp;2026-11-26</div>
       <button type="button" class="hdr-btn" id="themeBtn" onclick="toggleTheme()" title="ダーク／ライトを切り替え">🌙</button>
       <button type="button" class="hdr-btn" id="navReviewBtn" onclick="toggleView('review')" title="月別の振り返り（テスト運用中）">📈 振り返り<span class="test-badge">テスト</span></button>
       <button type="button" class="hdr-btn" id="navSettingsBtn" onclick="toggleView('settings')" title="一度決めたらあまり変えない設定">⚙ 設定</button>
@@ -1734,7 +1735,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
             </li>
             <li><strong>出す予定の選び方</strong>：ボタンの下の一覧に、次の2種類の予定が出ます。初めはどれもチェックなしです。運転手に要る予定にチェックを入れてください
               <ul>
-                <li>「※」で始まる予定：同じ日の直前か直後が「移動」の予定と、場所が庁外（応接室・県庁・庁舎・オンラインなど庁内扱いの語を含まない場所）の予定。チェックしない予定は出しません</li>
+                <li>「※」で始まる予定：同じ日の直前か直後が「移動」の予定と、場所が庁外（応接室・県庁・庁舎・オンラインなど庁内扱いの語を含まない場所）の予定と、「※移動」のように件名に「移動」を含む予定。チェックしない予定は出しません</li>
                 <li>件名が変わる予定：タイトル変換ルールや人名で「予定あり」「来客あり」などになる予定。チェックしない予定は、通常の出力と同じ件名・場所で出します</li>
               </ul>
               まだ選んでいない予定があるときは、保存せずに一覧が出るので、選んでから「この選択で保存」を押します（選ばなかった予定はチェックなしになります）。選んだ結果はこのブラウザに保存され、次の週に同じ予定を選び直す必要はありません。保存したあとも一覧のチェックを変えて、保存し直せます</li>
@@ -1758,7 +1759,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
           <h4>タブの内容</h4>
           <ul>
             <li><strong>概要</strong>：予定の総数・業務報告（項目数）・段取り対象を数字のカードで表示し、前月（四半期なら前四半期）と前年同期との増減を ▲▼ で示します。その下に<strong>注目ポイント</strong>（前年同期との大きな差、2回以上報告のある課のうち90日以上報告のない課、前年同時期の行事のうち今年まだ無いもの）を自動で表示し、「見る →」で該当のタブへ移れます。月別の推移（今年度と前年度の棒グラフ）と、四半期・年度累計の詳細（開いて見る）もあります</li>
-            <li><strong>業務報告</strong>：説明欄から課・案件・担当者・内線・上席を読み取り、課ごとに報告回数・最終報告日・直近の案件を並べます。課の行を開くと、報告ごとの内容が見られます。2回以上報告のある課を上に、<strong>報告1回の課は最下部にまとめて</strong>表示します（回数は報告の回数。同じ日の報告で複数項目あっても1回）。同じ課・同じ案件の2回目以降には「再」が付きます。いちばん下の「90日以上報告のない課」の欄を開くと、概要の注目ポイントで数えている課の一覧を確かめられます。単発で終わる課は「集計から外す」で外せます（このブラウザに保存され、「集計に戻す」で戻せます）。1つの項目に課・室・センター・事務所の名前が2つ以上ある報告は、合併の報告とみなして数えません（項目に「合併」の印が付きます。違うときは同じ欄の「合併ではない」で戻せます）</li>
+            <li><strong>業務報告</strong>：説明欄から課・案件・担当者・内線・上席を読み取り、課ごとに報告回数・最終報告日・直近の案件を並べます。課の行を開くと、報告ごとの内容が見られます。2回以上報告のある課を上に、<strong>報告1回の課は最下部にまとめて</strong>表示します（回数は報告の回数。同じ日の報告で複数項目あっても1回）。同じ課・同じ案件の2回目以降には「再」が付きます。いちばん下の「90日以上報告のない課」の欄を開くと、概要の注目ポイントで数えている課の一覧を確かめられます。単発で終わる課は「集計から外す」で外せます（このブラウザに保存され、「集計に戻す」で戻せます）。1つの項目に課・室・センター・事務所の名前が2つ以上ある報告は、合併の報告とみなして数えません（項目に「合併」の印が付きます。違うときは同じ欄の「合併ではない」で戻せます）。課名は、県の機構図（令和8年4月1日現在）から作った「課名→部」の対応表と照らし合わせます。表に無い名前（出先機関・表の抜け・書き間違いなど）も課として数え、「表にない」の印を付けます。右上で「部ごと」を選ぶと、部ごとの報告回数・最終報告日を見られます（1回の報告に同じ部の課が2つ以上あっても、その部は1回。部が決まらない項目は「部不明」）</li>
             <li><strong>段取り</strong>：段取り対象の予定を日付順に一覧（場所・担当課・担当者・内線つき。月や年度で見るときは月ごとに区切ります）</li>
             <li><strong>前年比較</strong>：前年の同じ時期にあった段取り対象の予定を1件ずつ、今年の同じ日付の<strong>前後1か月</strong>で探します。見つからないものを「今年まだ登録がない行事（要確認）」として、「前年の日付 → 今年の目安（前年と同じ曜日の日）」とともにカードで表示します。見つかったものは「今年も登録済み」（開いて見る）に入ります。タイトルは年度・回数・日付・かっこ書き・法人の種類（例：「令和7年度」「R7」「第3回」「株式会社」）を除いて比べるので、表記が少し変わっても同じ行事と判定できます。「取締役会」「総会」など段取り対象のキーワードが両方に入っているときは、それを除いた部分（会社名・団体名など）で比べるので、「○○株式会社取締役会」と「△△株式会社取締役会」は別の行事として扱います</li>
             <li><strong>検索</strong>：タイトル・場所・説明欄をキーワードで検索（スペースで区切ると、すべてを含む予定に絞り込み）。期間は上の操作バーで切り替えます</li>
@@ -2766,6 +2767,131 @@ function addBadgeParts(zip, badge, R_NS) {
   zip.file('xl/media/image1.png', badge.png);
 }
 
+// ── org-units.js ──
+// 課名 → 部 の対応表（CODE_TASK_16・2026-11-17）
+// 県の機構図（令和8年4月1日現在）から作った表。職場の「PDF振り分けツール」の対応表と同じもの。
+// 組織改正（主に4月）のときは、このファイルだけを差し替える（ほかのコードは変えなくてよい）。
+//   1行＝[説明欄に書く名前, まとめ先の部]。名前は説明欄の書き方と完全に一致したときだけ使う（部分一致はしない）
+//   部は組織図上の所属ではなく、大きいくくり（例：秘書課・広報広聴課は総務部）
+//   出先機関は載せていない。表にない名前も課として数え、画面で「表にない」と分かるようにしている
+const RV_ORG_TABLE_DATE = '令和8年4月1日現在';
+const RV_ORG_TABLE = [
+  ['議会事務局総務課', 'その他（議会事務局ほか）'],
+  ['秘書室', 'その他（議会事務局ほか）'],
+  ['議事課', 'その他（議会事務局ほか）'],
+  ['政務調査課', 'その他（議会事務局ほか）'],
+  ['議会事務局', 'その他（議会事務局ほか）'],   // 課名を省略して「（議会事務局）」と書く場合
+  ['監査委員事務局', 'その他（議会事務局ほか）'],
+  ['総務課', '総務部'],   // 「（総務課）」だけなら総務部。他の総務課は組織名を付けて書く
+  ['行政経営課', '総務部'],
+  ['人事課', '総務部'],
+  ['財政課', '総務部'],
+  ['管財課', '総務部'],
+  ['税務課', '総務部'],
+  ['総務事務センター', '総務部'],
+  ['市町村課', '総務部'],
+  ['秘書課', '総務部'],
+  ['広報広聴課', '総務部'],
+  ['政策調整課', '政策企画部'],
+  ['計画推進課', '政策企画部'],
+  ['地域振興課', '政策企画部'],
+  ['交通政策課', '政策企画部'],
+  ['情報システム課', '政策企画部'],
+  ['統計課', '政策企画部'],
+  ['水政課', '政策企画部'],
+  ['スポーツ推進課', '政策企画部'],
+  ['県北振興局', '政策企画部'],   // 組織図に課の記載がないため局名で登録
+  ['生活文化課', '県民生活環境部'],
+  ['多様性社会推進課', '県民生活環境部'],
+  ['外国人政策チーム', '県民生活環境部'],
+  ['環境政策課', '県民生活環境部'],
+  ['環境対策課', '県民生活環境部'],
+  ['廃棄物規制課', '県民生活環境部'],
+  ['資源循環推進課', '県民生活環境部'],
+  ['防災・危機管理課', '防災・危機管理部'],
+  ['消防安全課', '防災・危機管理部'],
+  ['原子力安全対策課', '防災・危機管理部'],
+  ['保健政策課', '保健医療部'],
+  ['健康推進課', '保健医療部'],
+  ['疾病対策課', '保健医療部'],
+  ['生活衛生課', '保健医療部'],
+  ['医療政策課', '保健医療部'],
+  ['医療人材課', '保健医療部'],
+  ['薬務課', '保健医療部'],
+  ['福祉政策課', '福祉部'],
+  ['福祉人材・指導課', '福祉部'],
+  ['長寿福祉課', '福祉部'],
+  ['障害福祉課', '福祉部'],
+  ['少子化対策課', '福祉部'],
+  ['子ども未来課', '福祉部'],
+  ['青少年家庭課', '福祉部'],
+  ['営業企画課', '営業戦略部'],
+  ['国際渉外チーム', '営業戦略部'],
+  ['販売戦略課', '営業戦略部'],
+  ['県産品販売課', '営業戦略部'],
+  ['観光戦略課', '営業戦略部'],
+  ['観光誘客課', '営業戦略部'],
+  ['空港振興課', '営業戦略部'],
+  ['ＰＲ・誘致チーム', '営業戦略部'],
+  ['行政課', '営業戦略部'],
+  ['立地推進課', '立地推進部'],
+  ['企業誘致推進チーム', '立地推進部'],
+  ['土地販売チーム', '立地推進部'],
+  ['ポートセールスチーム', '立地推進部'],
+  ['立地整備課', '立地推進部'],
+  ['宅地整備販売課', '立地推進部'],
+  ['開発公社', '立地推進部'],
+  ['開発公社・立地整備課', '立地推進部'],
+  ['産業政策課', '産業戦略部'],
+  ['中小企業課', '産業戦略部'],
+  ['労働政策課', '産業戦略部'],
+  ['産業人材育成課', '産業戦略部'],
+  ['技術革新課', '産業戦略部'],
+  ['科学技術振興課', '産業戦略部'],
+  ['農業政策課', '農林水産部'],
+  ['産地振興課', '農林水産部'],
+  ['畜産課', '農林水産部'],
+  ['農業経営課', '農林水産部'],
+  ['農業技術課', '農林水産部'],
+  ['林政課', '農林水産部'],
+  ['林業課', '農林水産部'],
+  ['漁政課', '農林水産部'],
+  ['水産振興課', '農林水産部'],
+  ['農村計画課', '農林水産部'],
+  ['農地整備課', '農林水産部'],
+  ['監理課', '土木部'],
+  ['用地課', '土木部'],
+  ['検査指導課', '土木部'],
+  ['道路建設課', '土木部'],
+  ['道路維持課', '土木部'],
+  ['河川課', '土木部'],
+  ['港湾課', '土木部'],
+  ['営繕課', '土木部'],
+  ['都市計画課', '土木部'],
+  ['都市整備課', '土木部'],
+  ['下水道課', '土木部'],
+  ['建築指導課', '土木部'],
+  ['住宅課', '土木部'],
+  ['会計管理課', '会計事務局'],
+  ['企業局総務課', '企業局'],
+  ['業務課', '企業局'],
+  ['施設課', '企業局'],
+  ['企業局', '企業局'],
+  ['経営管理課', '病院局'],
+  ['教育庁総務課', '教育庁'],   // 表記は推測。実際の書き方に合わせて直してください
+  ['財務課', '教育庁'],
+  ['生涯学習課', '教育庁'],
+  ['文化課', '教育庁'],
+  ['私学振興室', '教育庁'],
+  ['教育改革課', '教育庁'],
+  ['義務教育課', '教育庁'],
+  ['高校教育課', '教育庁'],
+  ['特別支援教育課', '教育庁'],
+  ['保健体育課', '教育庁'],
+  ['生徒支援・いじめ対策推進室', '教育庁'],
+  ['県警本部', '警察本部'],
+];
+
 // ── review-core.js ──
 // ── 振り返り（テスト運用中）の集計ロジック ─────────────────────
 // 画面（DOM）には触れない計算だけを置く。Excel出力の処理とは独立。
@@ -2846,6 +2972,34 @@ const RV_UNIT_RE = /(課|室|センター|事務所|局|本部|事務局)$/;
 const RV_SENIOR_RE = /(部長|次長|局長|理事|参事|監|審議監|所長|本部長|課長)$/;
 // 課名の前に空白なしで続いた役職（例「総務部長人事課」「総務部長、財政次長人事課」）を切り離すための型
 const RV_SENIOR_HEAD_RE = /^(.*(?:部長|次長|局長|理事|参事|審議監|所長|本部長))[、,，\s　]*/;
+// ── 課名 → 部 の対応表（v1.22.0・CODE_TASK_16。表そのものは org-units.js）──
+const RV_ORG_MAP = new Map(RV_ORG_TABLE);                 // 名前 → 部
+const RV_ORG_BUS = new Set(RV_ORG_TABLE.map(r => r[1]));  // 部の名前の一覧
+// 表の名前なら部を、表になければ空文字を返す（完全一致だけ。「生活文化課」の中の「文化課」を拾わないため）
+function rvOrgBu(name) { return RV_ORG_MAP.get(name) || ''; }
+// 役職から部が決まるか（例「総務部長」「総務部次長」→総務部、「企業局長」→企業局）。決まらなければ空文字
+function rvSeniorBu(senior) {
+  for (const s of String(senior || '').split(/[、,，\s　]+/)) {
+    const m = s.match(/^(.+?)(次長|長)$/);
+    if (m && RV_ORG_BUS.has(m[1])) return m[1];
+  }
+  return '';
+}
+// 語の並び（空白・読点で区切ったもの）から、表の名前を書かれた順に取り出す
+//   隣の語とつなげて表の名前になるとき（「企業局　総務課」→企業局総務課）は、つなげた長いほうを使う
+//   「課名の前に空白なしで続いた役職」（総務部長人事課）は切り離してから見る
+//   「議会事務局　議事課」のように、局・本部などの上の組織名と同じ部の課が続くときは、上の組織名を落とす（2つの課の合同ではないため）
+function rvOrgNamesIn(tokens) {
+  const strip = tk => { const m = tk.match(RV_SENIOR_HEAD_RE); return m && m[0].length < tk.length ? tk.slice(m[0].length) : tk; };
+  const hits = [];
+  for (let i = 0; i < tokens.length; i++) {
+    if (i + 1 < tokens.length && RV_ORG_MAP.has(strip(tokens[i]) + tokens[i + 1])) { hits.push(strip(tokens[i]) + tokens[i + 1]); i++; continue; }
+    const tk = strip(tokens[i]);
+    if (RV_ORG_MAP.has(tk)) hits.push(tk);
+  }
+  return hits.filter((h, i) => !(/(局|本部)$/.test(h) && hits.some((o, j) => j !== i && !/(局|本部)$/.test(o) && rvOrgBu(o) === rvOrgBu(h))));
+}
+
 // 説明欄のHTML（<br> など）を普通の文字に
 function rvPlainText(s) {
   return String(s || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
@@ -2878,6 +3032,9 @@ function rvParseItem(text) {
     if (!ka && RV_UNIT_RE.test(tk)) ka = tk;
     else if (RV_SENIOR_RE.test(tk)) seniors.push(tk);
   }
+  // 表に載っている名前があれば、それを課にする（v1.22.0。「〜チーム」「開発公社」のように形では拾えない名前もある）
+  const orgHits = rvOrgNamesIn(tokens);
+  if (orgHits.length) ka = orgHits[0];
   // 語の区切りに課名が無いとき（例「防災危機管理課の説明」）は、文中から「〜課」などを拾う
   if (!ka) { const m = before.match(/([^\s　、,，]+?(?:課|室|センター|事務所))/); if (m) ka = m[1]; }
   // 課名の前に役職が空白なしで続いている場合（「総務部長人事課」）は、役職を切り離して課名だけにする
@@ -2896,23 +3053,47 @@ function rvParseItem(text) {
   const titleOnly = !ka && !subject && tokens.length > 0 && tokens.every(tk => RV_SENIOR_RE.test(tk));
   // 担当者：案件のかっこの後ろ。かっこが無い書き方（○○課　○○係長）なら、課・上席以外の語
   //   ただし内線も無い文（例「○○課の説明」）は担当者の書き方ではないので空欄にし、原文だけ残す
-  const staff = mSub ? after.trim() : (ext ? tokens.filter(x => x !== ka && !seniors.includes(x)).join(' ') : '');
+  const staff = mSub ? after.trim() : (ext ? tokens.filter(x => x !== ka && !ka.endsWith(x) && !ka.startsWith(x) && !seniors.includes(x)).join(' ') : '');
   // 合併・合同の報告か（v1.21.0）：案件のかっこより前に、課・室・センター・事務所の名前が2つ以上ある
   const units = rvUnitNames(before);
-  return { senior, ka, subject, staff, ext, raw, titleOnly, bySenior, units, joint: units.length >= 2 };
+  const joint = units.length >= 2;
+  // 合併の報告は、課の名前を「・」でつないだ名前でまとめる（v1.22.0。1つの課の回数に混ぜないため。
+  //   以前は書き方しだいで「人事課」になったり「人事課・財政課」になったりしていた）
+  if (joint) ka = units.join('・');
+  // 部（v1.22.0）：表にある課ならその部。役職を課の代わりにした項目は、役職から部がはっきり分かるときだけ
+  const known = joint ? units.every(u => !!rvOrgBu(u)) : (!bySenior && !!rvOrgBu(ka));
+  const bu = bySenior ? rvSeniorBu(ka) : rvOrgBu(ka);
+  // 関係する部（合併の報告は課ごとの部をすべて。同じ部は1つにまとめる）。部不明は空の配列
+  const bus = [...new Set((units.length >= 2 ? units.map(rvOrgBu) : [bu]).filter(Boolean))];
+  return { senior, ka, subject, staff, ext, raw, titleOnly, bySenior, units, joint, known, bu, bus };
 }
-// 文の中の課・室・センター・事務所の名前を、書かれた順に重複なしで返す（合併の報告を見分けるため。v1.21.0）
-//   区切りは空白・読点・中黒・スラッシュと、課名の直後の「と」「及び」。区切りの字は問わない（2026-11-15 利用者）
-//   「局」「本部」「事務局」は課の上の組織のことが多いので数えない。「○○課長」など役職で終わる語も数えない
+// 文の中の課の名前を、書かれた順に重複なしで返す（合併の報告を見分けるため。v1.21.0、v1.22.0 で対応表も使う）
+//   区切りは空白・読点・スラッシュと、名前の直後の「と」「及び」。区切りの字は問わない（2026-11-15 利用者）
+//   1) まず区切りごとに、表の名前（「防災・危機管理課」のように中黒を含む名前もひとかたまりで）を探す
+//   2) 表にない語は中黒でも分け、課・室・センター・事務所で終わる語を数える
+//   「局」「本部」で終わる表にない語は、課の上の組織のことが多いので数えない。「○○課長」など役職で終わる語も数えない
 const RV_JOINT_UNIT_RE = /(課|室|センター|事務所)$/;
 function rvUnitNames(text) {
-  const t = String(text || '').replace(/(課|室|センター|事務所)(と|及び|および|並びに|ならびに)/g, '$1 ');
+  const t = String(text || '').replace(/(課|室|センター|事務所|チーム|公社)(と|及び|および|並びに|ならびに)/g, '$1 ');
+  const tokens = t.split(/[\s　、,，／\/]+/).filter(Boolean);
   const out = [];
-  for (let tk of t.split(/[\s　、,，・･／\/]+/).filter(Boolean)) {
+  const add = n => { if (!out.includes(n)) out.push(n); };
+  const org = rvOrgNamesIn(tokens);
+  const orgSet = new Set(org);
+  for (let i = 0; i < tokens.length; i++) {
+    let tk = tokens[i];
     const m = tk.match(RV_SENIOR_HEAD_RE);                 // 「総務部長人事課」→「人事課」
     if (m && m[0].length < tk.length) tk = tk.slice(m[0].length);
-    const u = tk.match(RV_JOINT_UNIT_RE);
-    if (u && tk.length > u[0].length && !out.includes(tk)) out.push(tk);   // 「課」1字だけの語は名前ではない
+    // 表の名前（隣とつなげた名前も）として取り出したもの
+    const joined = i + 1 < tokens.length ? tk + tokens[i + 1] : '';
+    if (joined && orgSet.has(joined)) { add(joined); i++; continue; }
+    if (RV_ORG_MAP.has(tk)) { if (orgSet.has(tk)) add(tk); continue; }   // 上の組織名として落としたものは数えない
+    // 表にない語：中黒で分けて、表の名前か、課などで終わる名前を数える
+    for (const part of tk.split(/[・･]/).filter(Boolean)) {
+      if (RV_ORG_MAP.has(part)) { add(part); continue; }
+      const u = part.match(RV_JOINT_UNIT_RE);
+      if (u && part.length > u[0].length) add(part);         // 「課」1字だけの語は名前ではない
+    }
   }
   return out;
 }
@@ -2941,7 +3122,7 @@ function rvStaleReport(reports, end, opts = {}) {
           continue;
         }
       }
-      kas.add(it.ka);
+      kas.add(it.joint ? it.units[0] : it.ka);   // 「合併ではない」とした報告は、先頭の課の報告として数える
     }
     kas.forEach(ka => {   // 同じ報告に同じ課が複数項目あっても1回
       times.set(ka, (times.get(ka) || 0) + 1);
@@ -3146,6 +3327,7 @@ function rvMetrics(events, start, end, rules) {
 
 
 
+
 // 起動した時点で、このブラウザに設定が保存されていたか（初期化処理が既定値を書き込む前に判定する）。
 // 保存が無い＝初めての利用か、ブラウザのデータが消去された → 初期値で動いていることを知らせる
 const HAD_SAVED_SETTINGS = (() => {
@@ -3226,6 +3408,26 @@ for (const b of Object.values(EV_XF)) {
 
 
 const CHANGELOG = [
+  {
+    version: '1.23.0', date: '2026-11-26',
+    changes: [
+      { type: 'change', text: '運転手用の出力で、件名に「移動」を含む「※」の予定（「※移動」など）も、出す予定の一覧に候補として出るようにしました。理由の欄には「移動の予定」と出ます。ほかの「※」の予定と同じく初めはチェックなしで、チェックを入れたものだけ運転手用に出します。通常の出力には今までどおり出ません' },
+    ],
+  },
+  {
+    version: '1.22.1', date: '2026-11-26',
+    changes: [
+      { type: 'fix', text: 'v1.21.0 から、先の予定の途中から始まる予定がある週の Excel が、表全体ひとまわり小さく印刷されることがあった問題を直しました（右列に出した予定の行を必要以上に高くしていたため、印刷の倍率が下がっていました）。あとの予定の時間帯にほかの予定が無ければ、右列の色の帯をあとの予定の終わりまで延ばします。運転手用の出力は変わりません' },
+    ],
+  },
+  {
+    version: '1.22.0', date: '2026-11-17',
+    changes: [
+      { type: 'change', text: '【テスト運用中】振り返りの業務報告で、課名を県の機構図（令和8年4月1日現在）から作った「課名→部」の対応表と照らし合わせるようにしました。「○○チーム」「開発公社」のように、今まで「課名なし」に入っていた名前も課として数えます。「企業局　総務課」のように空白を入れて書いた名前も、1つの課として読みます。表に無い名前は課として数えたうえで「表にない」の印を付けます' },
+      { type: 'feature', text: '【テスト運用中】「📋 業務報告の履歴」の右上で「部ごと」を選ぶと、業務報告を部ごとにまとめて見られます（報告回数・最終報告日・部の中の課。1回の報告に同じ部の課が2つ以上あっても、その部は1回と数えます）。部が決まらない項目は「部不明」にまとめます。CSV にも部の列を足しました' },
+      { type: 'change', text: '【テスト運用中】合併の報告（1つの項目に課名が2つ以上）の見分けにも対応表を使い、「人事課・○○チーム」のような報告も合併とみなすようにしました。合併の報告は、課ごとの一覧では「人事課・財政課」のように課名をつないだ名前でまとめます（1つの課の回数に混ざらないように）' },
+    ],
+  },
   {
     version: '1.21.0', date: '2026-11-15',
     changes: [
@@ -4146,7 +4348,7 @@ function renderRulesPreview() {
   html += '</ul>';
 
   html += '<div class="rpanel-cat">⑥ 同じ時間枠に予定が重なった場合 <span style="font-size:0.78rem;color:var(--text-muted)">→ 処理ログ 🔁</span></div><ul class="rpanel-ul">';
-  html += '<li>2件目 → 右列に分割して表示（先の予定の途中から始まる予定も、始まる時刻の位置から右列に表示。色の帯は先の予定の終わりまで）</li>';
+  html += '<li>2件目 → 右列に分割して表示（先の予定の途中から始まる予定も、始まる時刻の位置から右列に表示。色の帯は先の予定の終わりまでで、その下の時間帯にほかの予定が無ければ、あとの予定の終わりまで）</li>';
   html += '<li>3件目以降（右列も埋まっている場合）→ 非表示・1件目に「◆非表示予定あり◆」を表示 ※処理ログに記録</li>';
   html += '</ul>';
 
@@ -5868,15 +6070,18 @@ async function exportExcel(opts = {}) {
     });
     drvDays.forEach(evs => evs.sort((a, b) => new Date(a.start.dateTime) - new Date(b.start.dateTime)));
   }
-  // 「※」で始まる予定のうち、運転手用に出す候補：同じ日の直前か直後が「移動」／場所が庁外（庁内扱いの語を含まない）。
+  // 「※」で始まる予定のうち、運転手用に出す候補：同じ日の直前か直後が「移動」／場所が庁外（庁内扱いの語を含まない）／件名に「移動」を含む。
   // 当てはまる理由を返す（当てはまらなければ ''）。庁内扱いの語は「移動なしの確認」と同じ一覧（OUTING_INTERNAL_LOC）を使う
+  // v1.23.0〜：件名に「移動」を含む「※」の予定（「※移動」など）そのものも候補にする。
+  //   今の2つの条件を先に見るので、両方に当たる予定も理由は1つ・一覧にも1件だけ（候補は1回しか足さない）
   function drvStarredReason(ev) {
     const evs = drvDays.get(toDateStr(new Date(ev.start.dateTime))) || [];
     const i = evs.indexOf(ev);
     const isMove = e => !!e && /移動/.test(stripHtml(e.summary || ''));
     if (i >= 0 && (isMove(evs[i - 1]) || isMove(evs[i + 1]))) return '前後に「移動」あり';
     const loc = cleanLocation(stripHtml(ev.location || '')).trim();
-    return (loc && !OUTING_INTERNAL_LOC.some(k => loc.includes(k))) ? '場所が庁外' : '';
+    if (loc && !OUTING_INTERNAL_LOC.some(k => loc.includes(k))) return '場所が庁外';
+    return isMove(ev) ? '移動の予定' : '';
   }
   // 候補のうち、実際に出すのは利用者がチェックを入れた予定だけ（v1.19.1〜。選んだ結果は drv.choices）
   const drvShow = ev => drv?.choices?.[driverStarKey(ev)]?.show === true;
@@ -6205,6 +6410,23 @@ async function exportExcel(opts = {}) {
       // 先の予定が同じ時刻の2件目とすでに左右に分かれている場合、その右列の行は dupRight に入っているので上で弾かれる
       return true;
     }
+    // 1列幅のセルに入れたときの行数の見積もり（v1.22.1）。半角の文字（数字・記号）は全角の半分の幅で数える。
+    //   v1.21.0 は半角も全角1文字と数えていたので、時刻「（11:00–11:30）」を2行と見積もって行を高くしすぎ、
+    //   いちばん高い週に合わせて決まる印刷倍率まで下げていた（本物の Excel では1列に1行で収まる）
+    function narrowLines(v) {
+      return String(v).split('\n').reduce((a, l) =>
+        a + Math.max(1, Math.ceil([...l].reduce((w, ch) => w + (/[\x20-\x7e–]/.test(ch) ? 0.5 : 1), 0) / 9)), 0);
+    }
+    // 途中から始まる予定の右列を、先の予定の終わりより下へ延ばしてよいか（v1.22.1）。
+    //   延ばす時間帯（fromMs〜toMs）に、ほかの予定が1つも無く、右列・左列の行も空いているときだけ延ばす
+    //   （後から来る予定が2列で入ると、延ばした右列と重なって結合が壊れるため）
+    function canExtendRight(self, fromMs, toMs, fromRow, toRow, col) {
+      for (let r = fromRow; r <= toRow; r++) {
+        if (occupied.has(`${r}_${col}`) || dupRight.has(`${r}_${col+1}`)) return false;
+      }
+      return !evList.some(e => e !== self && e.start?.dateTime && e.end?.dateTime
+        && new Date(e.start.dateTime) < toMs && new Date(e.end.dateTime) > fromMs);
+    }
     const preEvsByDay = [[],[],[],[],[]];
     const wEnd = new Date(wStart); wEnd.setDate(wStart.getDate()+7);
 
@@ -6246,7 +6468,7 @@ async function exportExcel(opts = {}) {
       }
       const rawSummary = (ev.summary||'').replace(/※日程は確定[^\n]*/g,'').replace(/※[^\n]*確定[^\n]*/g,'').trim();
       // 「ブロック」は除外せず表示（項目2で「予定あり」変換キーワードに含める）。※始まり・床屋・散髪は従来どおり除外
-      // 運転手用だけは、「※」で始まる予定のうち前後が「移動」か場所が庁外のもの（候補）から、チェックを入れた予定を出す
+      // 運転手用だけは、「※」で始まる予定のうち前後が「移動」か場所が庁外か件名に「移動」を含むもの（候補）から、チェックを入れた予定を出す
       const drvReason = (!!drv && rawSummary.startsWith('※') && !rawSummary.includes('床屋') && !rawSummary.includes('散髪')) ? drvStarredReason(ev) : '';
       const drvShowStar = !!drvReason && drvShow(ev);
       const drvWhen = `${dateTag} ${pad(evStart.getHours())}:${pad(evStart.getMinutes())}`;
@@ -6462,6 +6684,8 @@ async function exportExcel(opts = {}) {
             // v1.21.0：先の予定の途中から始まる2件目も、右列に出す（以前は「◆非表示予定◆」の印だけで、予定そのものは隠れていた）。
             //   先の予定を左列だけに縮め、あとの予定を右列の「始まる時刻の行」から置く。
             //   色の帯は先の予定の終わりまで（それより下は別の予定が2列で入ることがあり、重ねると壊れるため）。時刻の文字は実際のまま。
+            //   v1.22.1：先の予定の終わりより下の時間帯にほかの予定が無ければ、色の帯をあとの予定の終わりまで延ばす
+            //   （短い行に文字を詰め込むと行が高くなり、印刷が小さくなっていたため）
             const mIdx = mergeMap.get(`${topRow}_${col}`);
             const left = merges[mIdx];
             if (left.cs === 2) {
@@ -6471,17 +6695,24 @@ async function exportExcel(opts = {}) {
               setC(topRow, col + 1, null, frameRightXf(topRow), null);
               // 左列だけになると1行に入る文字が減るので、行の高さを取り直す（切れ防止）
               const lv = String(cells[topRow]?.[col]?.v || '');
-              updateRowHeights(topRow, left.rs, lv.split('\n').reduce((a, l) => a + Math.max(1, Math.ceil([...l].length / 9)), 0));
+              updateRowHeights(topRow, left.rs, narrowLines(lv));
             }
-            const rightSpan = staggerSpan(topRow, row, spanRows, col);
+            let rightSpan = staggerSpan(topRow, row, spanRows, col);
+            let extended = false;
+            if (rightSpan < spanRows) {
+              // 延ばす部分：先の予定の終わりの行の次から、あとの予定の終わり（17時まで）
+              const fromMs = new Date(evStart); fromMs.setHours(0, SH*60 + (row + rightSpan - (ro+BLKHDR))*15, 0, 0);
+              const toMs = new Date(Math.min(+evEnd, +fromMs + (spanRows - rightSpan) * 15 * 60000));
+              if (canExtendRight(ev, fromMs, toMs, row + rightSpan, row + spanRows - 1, col)) { rightSpan = spanRows; extended = true; }
+            }
             const cellValNarrow = [displayMain || main, timeStr].filter(Boolean).join('\n');
             const calcFzNarrow = v => { const m=Math.max(...v.split('\n').map(l=>[...l].length)); return m>13?11:null; };
             const dupXf = (s0 === 16) ? (EV_DUP13[xf.L] ?? xf.L) : (EV_DUP[xf.L] ?? xf.L);
             setC(row, col+1, cellValNarrow, dupXf, evFc || null, calcFzNarrow(cellValNarrow), evEmph);
             if (rightSpan > 1) merges.push({r:row, c:col+1, rs:rightSpan, cs:1});
             for (let sr = 0; sr < rightSpan; sr++) dupRight.add(`${row+sr}_${col+1}`);
-            updateRowHeights(row, rightSpan, cellValNarrow.split('\n').reduce((acc, l) => acc + Math.max(1, Math.ceil([...l].length / 9)), 0));
-            addProcLog('🔁', `${dateTag}　右列に分割（途中から開始）: 「${main}」 ${timeStr}`);
+            updateRowHeights(row, rightSpan, narrowLines(cellValNarrow));
+            addProcLog('🔁', `${dateTag}　右列に分割（途中から開始${extended ? '・先の予定の終わりより下まで' : ''}）: 「${main}」 ${timeStr}`);
           } else if (drv) {
             // 運転手用：隠さずに、その時間を占めている予定のセルへ書き足す（「◆非表示予定◆」の印は付けない）
             const addLines = [displayMain || main]; if (sub) addLines.push(sub); addLines.push(timeStr);
@@ -7331,6 +7562,47 @@ function rvReportRows(list) {
 }
 let rvReportSort = 'count';
 function rvSetReportSort(v) { rvReportSort = v; renderReview(); }
+let rvReportView = 'unit';   // 'unit'＝課ごと／'bu'＝部ごと（v1.22.0）
+function rvSetReportView(v) { rvReportView = v; renderReview(); }
+const RV_NOBU = '部不明';
+// 「表にない」の印（v1.22.0）：課名→部の対応表に無い名前。表の抜けや書き間違いに気づけるように
+const rvUnkMark = it => (it && !it.known && !it.bySenior && it.ka)
+  ? `<span class="rv-again rv-unk" title="課名→部の対応表（${escHtml(RV_ORG_TABLE_DATE)}）に無い名前です。出先機関・表の抜け・書き間違いのどれかです">表にない</span>` : '';
+// 部ごとの一覧（v1.22.0）。回数は報告の回数で、1回の報告に同じ部の課が2つ以上あってもその部は1回
+//   合併の報告は、関係する部それぞれに1回ずつ数える（90日以上の判定から外す決まりは課ごとの集計だけのもの）
+function rvBuGroups(rows) {
+  const m = new Map();
+  rows.forEach(x => {
+    for (const bu of (x.bus && x.bus.length ? x.bus : [RV_NOBU])) {
+      if (!m.has(bu)) m.set(bu, []);
+      m.get(bu).push(x);
+    }
+  });
+  return [...m.entries()].map(([bu, items]) => {
+    // 部の中の課ごとの回数（課ごとの一覧と同じ数え方）
+    const kas = new Map();
+    items.forEach(x => { const k = x.ka || '（課名なし）'; if (!kas.has(k)) kas.set(k, []); kas.get(k).push(x); });
+    const units = [...kas.entries()].map(([ka, its]) => ({ ka, it: its[0], times: new Set(its.map(x => x.ev)).size, last: rvEvStart(its[its.length - 1].ev) }))
+      .sort((a, b) => (b.times - a.times) || (b.last - a.last));
+    return { bu, items, units, times: new Set(items.map(x => x.ev)).size, last: rvEvStart(items[items.length - 1].ev) };
+  });
+}
+function rvBuHtml(rows, bySort) {
+  const all = rvBuGroups(rows);
+  const list = all.filter(g => g.bu !== RV_NOBU).sort(bySort);
+  const nobu = all.find(g => g.bu === RV_NOBU);
+  const maxN = Math.max(1, ...all.map(g => g.times));
+  const row = g => `<details class="rv-unit"><summary>`
+    + `<span class="rv-unit-name">${escHtml(g.bu)}</span>`
+    + `<span class="rv-unit-n"><span class="rv-mini"><span style="width:${g.times / maxN * 100}%"></span></span>${g.times}回</span>`
+    + `<span class="rv-unit-last">${rvMD(g.last)}</span>`
+    + `<span class="rv-unit-sub">${g.units.length}課（${escHtml(g.units.slice(0, 3).map(u => u.ka).join('、'))}${g.units.length > 3 ? ' ほか' : ''}）</span></summary>`
+    + `<div class="rv-items">${g.units.map(u => `<div class="rv-item rv-item-unit"><div class="rv-item-date">${rvMD(u.last)}</div>`
+      + `<div class="rv-item-main"><div><b>${escHtml(u.ka)}</b>　${u.times}回${rvUnkMark(u.it)}</div></div></div>`).join('')}</div></details>`;
+  let html = `<div class="rv-sec-title">部ごと（${list.length}部）</div><div class="rv-units">${list.map(row).join('')}</div>`;
+  if (nobu) html += `<div class="rv-sec-title">${RV_NOBU}</div><div class="rv-units">${row(nobu)}</div>`;
+  return html;
+}
 function rvReportHtml(list, p) {
   const { rows, excluded } = rvReportRows(list);
   rvLastRows.report = rows;
@@ -7345,11 +7617,20 @@ function rvReportHtml(list, p) {
   const multi = arr.filter(g => g.ka !== NOKA && g.times >= 2).sort(bySort);
   const single = arr.filter(g => g.ka !== NOKA && g.times === 1).sort((a, b) => b.last - a.last);
   const noka = arr.find(g => g.ka === NOKA);
-  const tools = `<select onchange="rvSetReportSort(this.value)"><option value="count"${rvReportSort === 'count' ? ' selected' : ''}>報告回数の多い順</option><option value="last"${rvReportSort === 'last' ? ' selected' : ''}>最近報告した順</option></select>${rvCsvBtn('rvCsvReport')}`;
+  const viewSel = `<select onchange="rvSetReportView(this.value)"><option value="unit"${rvReportView === 'unit' ? ' selected' : ''}>課ごと</option><option value="bu"${rvReportView === 'bu' ? ' selected' : ''}>部ごと</option></select>`;
+  const unkCount = arr.filter(g => g.ka !== NOKA && g.items[0] && !g.items[0].known && !g.items[0].bySenior).length;
+  const tools = viewSel + `<select onchange="rvSetReportSort(this.value)"><option value="count"${rvReportSort === 'count' ? ' selected' : ''}>報告回数の多い順</option><option value="last"${rvReportSort === 'last' ? ' selected' : ''}>最近報告した順</option></select>${rvCsvBtn('rvCsvReport')}`;
   let html = rvHead(`業務報告の履歴 <span class="rv-sub">${escHtml(p.label)}</span>`,
-    [{ text: `${reports}回` }, { text: `${rows.length}項目` }, { text: `${arr.filter(g => g.ka !== NOKA).length}課` }], tools);
+    [{ text: `${reports}回` }, { text: `${rows.length}項目` }, { text: `${arr.filter(g => g.ka !== NOKA).length}課` },
+     ...(unkCount ? [{ text: `表にない名前 ${unkCount}`, warn: true }] : [])], tools);
   if (!rows.length) return html + `<div class="rv-empty">この期間に業務報告はありません。</div>` + rvStaleBoxHtml(p);
 
+  if (rvReportView === 'bu') {
+    html += rvBuHtml(rows, bySort);
+    html += rvStaleBoxHtml(p);
+    html += `<p class="rv-foot">課を、課名→部の対応表（${escHtml(RV_ORG_TABLE_DATE)}）で部にまとめています。回数は報告の回数で、1回の報告に同じ部の課が2つ以上あってもその部は1回です。合併の報告は、関係する部それぞれに数えます。表にない課・課名なしの項目は「${RV_NOBU}」に入ります。「総務部長（案件）」のような項目は、役職から部が分かるときだけその部に入れます。</p>`;
+    return html;
+  }
   const notJointSet = new Set(rvLoadList(RV_NOT_JOINT_KEY));
   // 合併の報告の印（90日の集計から外していることが、履歴の上でも分かるように）
   const jointMark = x => x.joint && !notJointSet.has(x.units.join('・')) ? `<span class="rv-again rv-joint" title="課名が2つ以上あるので合併の報告とみなし、「90日以上報告のない課」には数えません（${escHtml(x.units.join('・'))}）">合併</span>` : '';
@@ -7361,7 +7642,7 @@ function rvReportHtml(list, p) {
   const unitRow = g => {
     const lastIt = g.items[g.items.length - 1];
     return `<details class="rv-unit"><summary>`
-      + `<span class="rv-unit-name">${escHtml(g.ka)}</span>`
+      + `<span class="rv-unit-name">${escHtml(g.ka)}${rvUnkMark(g.items[0])}</span>`
       + `<span class="rv-unit-n"><span class="rv-mini"><span style="width:${g.times / maxN * 100}%"></span></span>${g.times}回</span>`
       + `<span class="rv-unit-last">${rvMD(g.last)}</span>`
       + `<span class="rv-unit-sub">${escHtml((lastIt.subject || lastIt.raw).slice(0, 40))}</span></summary>`
@@ -7372,19 +7653,19 @@ function rvReportHtml(list, p) {
     // 報告1回の課：1行＝1課（課名・日付・案件・担当）でまとめて表示
     html += `<details class="rv-more rv-single" open><summary>報告1回の課（${single.length}課）</summary><div class="rv-items">`
       + single.map(g => g.items.map(x => `<div class="rv-item rv-item-unit"><div class="rv-item-date">${rvMD(rvEvStart(x.ev))}</div>`
-        + `<div class="rv-item-main"><div><b>${escHtml(g.ka)}</b>　${escHtml(x.subject || x.raw)}${jointMark(x)}</div>`
+        + `<div class="rv-item-main"><div><b>${escHtml(g.ka)}</b>${rvUnkMark(x)}　${escHtml(x.subject || x.raw)}${jointMark(x)}</div>`
         + `<div class="rv-meta">${escHtml([x.staff, x.ext && `内線${x.ext}`, x.senior && `上席：${x.senior}`].filter(Boolean).join('　'))}</div></div></div>`).join('')).join('')
       + '</div></details>';
   }
   if (noka) html += `<details class="rv-more"><summary>${NOKA}（${noka.items.length}項目）</summary><div class="rv-items">${itemRows(noka.items)}</div></details>`;
   html += rvStaleBoxHtml(p);
-  html += `<p class="rv-foot">説明欄の「○○部長　○○課（案件）担当者（内線）」から読み取り、課ごとにまとめています。回数は報告の回数（同じ日の報告で複数項目あっても1回）です。課名が無く「総務部長（案件）」のような項目は、役職名を課の代わりにしてまとめます。課名が読み取れない項目は「${NOKA}」に入ります。`
+  html += `<p class="rv-foot">説明欄の「○○部長　○○課（案件）担当者（内線）」から読み取り、課ごとにまとめています。回数は報告の回数（同じ日の報告で複数項目あっても1回）です。課名が無く「総務部長（案件）」のような項目は、役職名を課の代わりにしてまとめます。課名が読み取れない項目は「${NOKA}」に入ります。課名は課名→部の対応表（${escHtml(RV_ORG_TABLE_DATE)}）と照らし合わせ、表に無い名前には「表にない」を付けています（課としては数えます）。`
     + (excluded ? `役職名だけの項目 ${excluded}件は集計から除いています。` : '') + '</p>';
   return html;
 }
 function rvCsvReport() {
-  rvDownloadCsv('業務報告', ['日時', '課', '案件', '担当者', '内線', '上席', '再報告', '原文'],
-    rvLastRows.report.map(x => [rvDateLabel(x.ev), x.ka, x.subject, x.staff, x.ext, x.senior, x.again ? '再' : '', x.raw]));
+  rvDownloadCsv('業務報告', ['日時', '課', '部', '案件', '担当者', '内線', '上席', '再報告', '原文'],
+    rvLastRows.report.map(x => [rvDateLabel(x.ev), x.ka, (x.bus || []).join('・') || RV_NOBU, x.subject, x.staff, x.ext, x.senior, x.again ? '再' : '', x.raw]));
 }
 
 // ── 予定の一覧（段取り対象・検索で共用）：日付の区切りつきカード ──────
@@ -7616,6 +7897,7 @@ window.rvSetScope    = rvSetScope;
 window.rvOnPeriodChange = rvOnPeriodChange;
 window.rvSetTrend    = rvSetTrend;
 window.rvSetReportSort = rvSetReportSort;
+window.rvSetReportView = rvSetReportView;
 window.rvStaleSet = rvStaleSet;
 window.rvStaleToggle = rvStaleToggle;
 window.rvDoSearch    = rvDoSearch;
