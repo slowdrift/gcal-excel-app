@@ -34,6 +34,11 @@
   --on-driver: #1a1a1a;
   --sched: #60a5fa;          /* 📋 行事予定表の突き合わせ（カードの枠）。運転手用・通常の出力と見分ける */
   --sm-miss: rgba(248,113,113,0.14);   /* 片方にしかない予定の空いたマス */
+  /* v1.26.0：突き合わせの4区分（不一致＝赤・要確認＝だいだい・一致＝緑・その他＝灰）。字の色と札の背景 */
+  --sm-ng: #f87171; --sm-ng-bg: rgba(248,113,113,0.16);
+  --sm-chk: #fbbf24; --sm-chk-bg: rgba(251,191,36,0.16);
+  --sm-ok: #4ade80; --sm-ok-bg: rgba(74,222,128,0.14);
+  --sm-etc: #9ca3af; --sm-etc-bg: rgba(156,163,175,0.16);
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
@@ -45,6 +50,8 @@
     --test-badge-fg: #8a5300;  /* ライト背景では濃くして読みやすく */
     --driver: #b45309; --on-driver: #ffffff;
     --sched: #2563eb; --sm-miss: #fdecec;
+    --sm-ng: #c62828; --sm-ng-bg: #fdecec; --sm-chk: #b45309; --sm-chk-bg: #fff4e0;
+    --sm-ok: #15803d; --sm-ok-bg: #e7f6ec; --sm-etc: #5b6573; --sm-etc-bg: #eef0f3;
   }
 }
 :root[data-theme="light"] {
@@ -56,6 +63,8 @@
   --test-badge-fg: #8a5300;
   --driver: #b45309; --on-driver: #ffffff;
   --sched: #2563eb; --sm-miss: #fdecec;
+    --sm-ng: #c62828; --sm-ng-bg: #fdecec; --sm-chk: #b45309; --sm-chk-bg: #fff4e0;
+    --sm-ok: #15803d; --sm-ok-bg: #e7f6ec; --sm-etc: #5b6573; --sm-etc-bg: #eef0f3;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1014,9 +1023,13 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .smc-result { margin-top: 12px; }
 .smc-result[hidden] { display: none; }
 .smc-note { font-size: 0.78rem; color: var(--text-muted); margin: 6px 0; line-height: 1.6; }
-.smc-sum { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
-.smc-chip { padding: 2px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface2); font-size: 0.8rem; color: var(--text); }
-.smc-chip b { margin-left: 4px; }
+.smc-sum { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 8px; }
+/* v1.26.0：区分のカード（押すと絞り込む）。数字は区分の色、選んでいるカードは太い枠 */
+.smc-chip { font: inherit; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-size: 0.8rem; color: var(--text); cursor: pointer; }
+.smc-chip b { margin-left: 6px; font-size: 0.95rem; }
+.smc-chip.smc-c-ng b { color: var(--sm-ng); } .smc-chip.smc-c-chk b { color: var(--sm-chk); }
+.smc-chip.smc-c-ok b { color: var(--sm-ok); } .smc-chip.smc-c-etc b { color: var(--sm-etc); }
+.smc-chip.smc-on { border: 2px solid var(--text); background: var(--surface2); font-weight: 700; }
 .smc-none { font-size: 0.9rem; color: var(--accent); margin: 10px 0; }
 .smc-wrap { overflow-x: auto; }
 .smc-tbl { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 8px; line-height: 1.5; }
@@ -1027,10 +1040,6 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .smc-tbl tr.smc-dim td:not(.smc-day) { color: var(--text-muted); }
 .smc-tbl td.smc-miss { background: var(--sm-miss); }
 .smc-tag { font-size: 0.72rem; padding: 0 7px; border-radius: 8px; border: 1px solid; white-space: nowrap; }
-.smc-t-time { color: #d97706; } .smc-t-cal { color: #dc2626; } .smc-t-tbl { color: #9333ea; } .smc-t-name { color: #2563eb; } .smc-t-ask, .smc-t-bad { color: var(--text-muted); }
-details.smc-ok { margin-top: 12px; font-size: 0.8rem; }
-details.smc-ok summary { cursor: pointer; color: var(--text-muted); }
-.smc-t-loc { color: #0d9488; } .smc-t-locq { color: var(--text-muted); }
 .smc-sub { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
 /* v1.25.0：判定の理由・表に載せない予定の欄・表から読み取った内容の欄 */
 .smc-why { font-size: 0.72rem; color: var(--text-muted); white-space: normal; margin-top: 2px; }
@@ -1044,6 +1053,32 @@ details.smc-ex > summary { cursor: pointer; color: var(--text); font-weight: 500
 .smc-tbl td.smc-nowrap { white-space: nowrap; }
 .smc-tbl tr.smc-badrow td { background: var(--sm-miss); }
 .smc-bad { color: var(--danger, #c62828); font-weight: 700; }
+/* v1.26.0：結果の表（見本の案B）。画面の幅に収め（横スクロールなし）、見出しはページの上端に止める */
+.smc-tbl.smc-main { table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.smc-main th, .smc-main td { border-width: 0 1px 1px 0; }
+.smc-main tr > :first-child { border-left-width: 1px; }
+.smc-main th { position: sticky; top: 0; z-index: 2; border-top-width: 1px; white-space: normal; }
+.smc-main col.smc-c-day { width: 6.6em; } .smc-main col.smc-c-v { width: 9.5em; } .smc-main col.smc-c-op { width: 7.4em; }
+.smc-main td { overflow-wrap: anywhere; }
+.smc-main td.smc-day { background: var(--surface); }
+.smc-main td.smc-off { color: var(--text-muted); }
+.smc-hol { display: block; font-weight: 400; font-size: 0.72rem; color: var(--sm-ng); white-space: normal; }
+.smc-main td.smc-v { white-space: normal; }
+.smc-main tr.smc-r-ng td.smc-tb { box-shadow: inset 4px 0 0 var(--sm-ng); }      /* 不一致・要確認は左端に色の太い線 */
+.smc-main tr.smc-r-chk td.smc-tb { box-shadow: inset 4px 0 0 var(--sm-chk); }
+.smc-main tr.smc-r-ok td:not(.smc-day), .smc-main tr.smc-r-etc td:not(.smc-day), .smc-main tr.smc-emptyday td:not(.smc-day) { color: var(--text-muted); }
+.smc-tag { font-weight: 700; border: none; display: inline-block; }
+.smc-t-ng { color: var(--sm-ng); background: var(--sm-ng-bg); } .smc-t-chk { color: var(--sm-chk); background: var(--sm-chk-bg); }
+.smc-t-ok { color: var(--sm-ok); background: var(--sm-ok-bg); } .smc-t-etc { color: var(--sm-etc); background: var(--sm-etc-bg); }
+.smc-todo { font-size: 0.75rem; margin-top: 2px; color: var(--text); }
+.smc-op { font-size: 0.72rem; }
+.smc-mini { font: inherit; font-size: 0.72rem; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--accent2); background: transparent; color: var(--accent2); cursor: pointer; text-align: left; }
+.smc-skip { display: block; margin-top: 4px; cursor: pointer; }
+.smc-copied { display: block; color: var(--accent); }
+.smc-copybox { width: 100%; font: inherit; font-size: 0.72rem; margin-top: 2px; }
+.smc-empty { margin: 10px 0; }
+.smc-how ul { margin: 4px 0 0 1.2em; font-size: 0.78rem; color: var(--text-muted); line-height: 1.6; }
+.smc-how .btn { margin-top: 6px; }
 
 </style>
 <!-- 表示モードを描画前に反映（ちらつき防止）。未選択ならOSの設定に従う -->
@@ -1056,7 +1091,7 @@ details.smc-ex > summary { cursor: pointer; color: var(--text); font-weight: 500
   <div class="header-row">
     <h1>Googleカレンダー → Excel 変換<span class="header-suffix">（Webアプリ）</span></h1>
     <div class="header-actions">
-      <div class="header-version" onclick="showChangelog()" title="クリックで更新履歴を表示">v1.25.0&nbsp;&nbsp;•&nbsp;&nbsp;2026-12-09</div>
+      <div class="header-version" onclick="showChangelog()" title="クリックで更新履歴を表示">v1.26.0&nbsp;&nbsp;•&nbsp;&nbsp;2026-12-10</div>
       <button type="button" class="hdr-btn" id="themeBtn" onclick="toggleTheme()" title="ダーク／ライトを切り替え">🌙</button>
       <button type="button" class="hdr-btn" id="navReviewBtn" onclick="toggleView('review')" title="月別の振り返り（テスト運用中）">📈 振り返り<span class="test-badge">テスト</span></button>
       <button type="button" class="hdr-btn" id="navSettingsBtn" onclick="toggleView('settings')" title="一度決めたらあまり変えない設定">⚙ 設定</button>
@@ -1325,7 +1360,7 @@ details.smc-ex > summary { cursor: pointer; color: var(--text); font-weight: 500
      表は読むだけで、中身はどこにも保存しない（画面を閉じれば消える）。① 接続が済めば使える -->
 <div class="card smc-card" id="cardSchedule" style="opacity:0.4;pointer-events:none">
   <div class="smc-title">📋 行事予定表の突き合わせ <span class="test-badge">テスト運用中</span></div>
-  <p class="hint" style="margin-top:0">【テスト運用中】手で作っている月間行事予定表（運転手用・.xlsx）と Googleカレンダーを見比べ、書き漏れ・消し忘れ・時刻や場所の直し忘れを探します。表は読むだけで書き換えず、このブラウザにも残しません（画面を閉じると消えます）。送迎・出発時刻・運転手・「調整中」など「※」より後ろの補足は見ません。</p>
+  <p class="hint" style="margin-top:0">【テスト運用中】手で作っている月間行事予定表（.xlsx）と Googleカレンダーを見比べます。表は読むだけで書き換えず、保存もしません。</p>
   <input type="file" id="smFile" accept=".xlsx" hidden onchange="smOnFile(this)">
   <div class="btn-row">
     <button type="button" class="btn btn-secondary" onclick="document.getElementById('smFile').click()">📂 行事予定表（.xlsx）を選ぶ</button>
@@ -1496,7 +1531,7 @@ details.smc-ex > summary { cursor: pointer; color: var(--text); font-weight: 500
     <summary>📋 行事予定表に載せない予定 <span class="test-badge">テスト</span></summary>
     <div class="config-section-body">
       <label for="smSkipKw" class="kw-field-label">載せない語</label>
-      <p class="hint kw-field-hint">【テスト運用中】出力画面の「📋 行事予定表の突き合わせ」で使います。件名にこれらの語を含む予定は、場所が庁外でも17時以降でも、行事予定表に載せない予定として照合から外し、結果の「表に載せないと判定した予定」にまとめて出します。語の区切りは「、」「,」または改行です。空にすると、語では何も外しません。人名で「来客あり」に変わる予定は、この欄と関係なく外します。変えた語は、次に「🔍 照合する」を押したときから使います。語の一覧は設定ファイルの保存・復元に含まれます。</p>
+      <p class="hint kw-field-hint">【テスト運用中】出力画面の「📋 行事予定表の突き合わせ」で使います。件名にこれらの語を含む予定は、場所が庁外でも17時以降でも、行事予定表に載せない予定として照合から外し、結果の「その他」に出します。語の区切りは「、」「,」または改行です。空にすると、語では何も外しません。人名で「来客あり」に変わる予定は、この欄と関係なく外します。変えた語は、次に「🔍 照合する」を押したときから使います。語の一覧は設定ファイルの保存・復元に含まれます。</p>
       <textarea id="smSkipKw" rows="2" oninput="saveDandoriList('smSkip')" class="kw-textarea"></textarea>
       <div class="kw-field-foot">
         <button type="button" class="btn btn-secondary btn-sm" onclick="resetDandoriList('smSkip')">初期値に戻す</button>
@@ -1821,11 +1856,21 @@ details.smc-ex > summary { cursor: pointer; color: var(--text); font-weight: 500
           <ol>
             <li>出力画面のいちばん下の「<strong>📂 行事予定表（.xlsx）を選ぶ</strong>」で、行事予定表のファイルを選びます。「12月・1月（○件）を読み込みました」と出れば読めています。その下の「<strong>表から読み取った内容を見る</strong>」を開くと、表の行をどう読んだかを確かめられます（照合の前でも見られます）</li>
             <li>「<strong>🔍 照合する</strong>」を押すと、表の月のうち<strong>今日以降</strong>の日について、カレンダーの予定を取り（運転手用と同じ取り方です）、日ごとの表で結果を出します</li>
+            <li>「不一致」「要確認」の行を、「→」のあとに書いた「すること」に従って片づけます。表を直すときは「📋 表の書き方でコピー」が使えます</li>
           </ol>
           <ul>
-            <li><strong>結果の見方</strong>：食い違いのある日だけを、左に Googleカレンダー、右に月間行事予定表の原文を並べて出します。判定は「時刻が違う」「場所が違う」「場所を要確認」「行事予定表にない」「Googleカレンダーにない」「件名が違う」（同じ時刻で件名が違う）「判断が要る」「読めない行」です。その日の一致した予定も薄く並べます。一致した予定は、いちばん下の「一致した予定を見る」でまとめて見られます</li>
-            <li><strong>理由の見方</strong>：「行事予定表にない」「判断が要る」の判定の下に、そう判定した理由を小さく出します。理由は「場所が庁外」「前後に移動」「件名が変わる予定（場所なし）」「17時以降」「場所なし・ほかの条件に当たらない」のどれか1つです（いくつも当たるときは、この順で先に当たったもの）</li>
-            <li><strong>表に載せない予定</strong>：件名に ⚙設定の「📋 行事予定表に載せない予定」の語（初めは業務報告・人事調整・予算調整・面会・来客）を含む予定と、人名で「来客あり」になる予定は、場所が庁外でも17時以降でも表に載せない予定とし、照合の相手にもしません。庁内の会議と「移動」の予定も、表に無ければ表に載せない予定です。これらは日ごとの表には出さず、その下の「<strong>表に載せないと判定した予定</strong>」（初めは閉じています）に、理由（「載せない語『業務報告』」「来客（人名）」「場所が庁内（○○）」「移動の予定」）ごとにまとめて出します。語を足したり消したりすると、次に「照合する」を押したときから使われます。載せない語を含む予定が表に書いてあった場合は、表の側が「Googleカレンダーにない」に出ます（表を見直すきっかけにしてください）</li>
+            <li><strong>結果の見方</strong>：照合する期間の<strong>すべての日付</strong>を、左に月間行事予定表の原文、右に Googleカレンダーの予定で並べます（予定のない日は「（予定なし）」、祝日は日付の下に祝日名）。1日の中は時刻順です。各行は4つの区分のどれかに入ります。
+              <ul>
+                <li><strong>不一致</strong>（赤）：行事予定表にない／Googleカレンダーにない／時刻が違う／場所が違う／同じ時刻にまったく違う件名の予定。表かカレンダーのどちらかを直す必要が高い行です</li>
+                <li><strong>要確認</strong>（だいだい）：判断が要る／件名がおおむね似ている／場所を要確認（片方にだけ場所）／読めない行。アプリでは決められないので、見て決めてください</li>
+                <li><strong>一致</strong>（緑）：何もしなくてよい行です</li>
+                <li><strong>その他</strong>（灰）：表に載せない予定と、「表に載せない」とチェックした予定です</li>
+              </ul>
+              区分の下の小さな字は、元の判定名とそう判定した理由です。不一致・要確認の行は左端に色の線が付き、「→」のあとにすることを書きます</li>
+            <li><strong>上のカードで絞り込む</strong>：「不一致」「要確認」「一致」「その他」「すべて」のカードに件数が出ます。カードを押すとその区分の行がある日だけに絞り、もう一度押すか「すべて」で戻ります。絞り込みは保存しません。不一致と要確認が0件なら「✓ 直すところはありません」と出ます</li>
+            <li><strong>コピー</strong>：「行事予定表にない」「判断が要る」の行の「📋 表の書き方でコピー」は、「・件名（開始～終了。場所）」の1行をコピーします。Excel のその日のセルに貼り、「※」の補足を書き足してください。「時刻が違う」の行の「📋 時刻をコピー」は、カレンダーの時刻を「開始～終了」でコピーします。コピーできない環境では文字を選んだ状態で出すので、Ctrl+C でコピーしてください</li>
+            <li><strong>「表に載せない」のチェック</strong>：「行事予定表にない」「判断が要る」の行で、表に載せないと決めた予定にチェックを入れると、すぐ「その他」に移ります。チェックはこのブラウザに保存され、次に照合したときも覚えています（.ics で読み込んだ予定は件名＋開始日時で覚えるので、件名や時刻を変えるとチェックが外れます）。チェックを外すと元の区分に戻ります。いちばん下の「判定のしかた」で、チェックをすべて元に戻せます</li>
+            <li><strong>表に載せない予定</strong>：件名に ⚙設定の「📋 行事予定表に載せない予定」の語（初めは業務報告・人事調整・予算調整・面会・来客）を含む予定と、人名で「来客あり」になる予定は、場所が庁外でも17時以降でも表に載せない予定とし、照合の相手にもしません。庁内の会議と「移動」の予定も、表に無ければ表に載せない予定です。これらは「その他」に薄く出し、理由ごとの件数は「判定のしかた」に出します。載せない語を含む予定が表に書いてあった場合は、表の側が「Googleカレンダーにない」に出ます（表を見直すきっかけにしてください）</li>
             <li><strong>表から読み取った内容の見方</strong>：月ごとに、表の行（空行を除く）を日付順に「日付」「原文の1行」「読み取った結果」で並べます。結果は「予定」（件名・時刻・場所。時刻がない行は「時刻なし」、AM・PM があればそれ）・「休暇」・「読み飛ばし（祝日）」・「読めない行」（赤）のどれかです。今日より前の行は「照合の対象外（過去）」と添えて薄く出します。上に件数のまとめ（予定・休暇・祝日・読めない行）が出ます</li>
             <li><strong>「行事予定表にない」に出る予定</strong>：表に載せない予定（下の項目）を除いたうえで、場所が庁外の予定、同じ日の直前か直後が「移動」の予定、「予定あり」などに件名が変わる予定（場所が庁外か空）、17時以降に始まる予定のどれかに当たるものだけです。場所が空でどれにも当たらない予定は「判断が要る」に出します（移動を入れていないだけの外出かもしれないため）。庁内の会議などは、表に書いてあれば一致にし、無くても出しません</li>
             <li><strong>カレンダー側の選び方</strong>：運転手用の出力と同じです。「床屋」「散髪」と祝日の予定は除き、「※」で始まる予定は運転手用の一覧で<strong>チェックを入れたものだけ</strong>照合します（ここでは選べません。まだ運転手用で出していない週の「※」の予定は照合しません）。土日の予定も照合します。終日の予定は件名に「休暇」を含むものだけ使い、表の「休暇」の行と日付で照合します（.ics で読み込んでいるときは終日予定がないので、休暇は照合しません）</li>
@@ -1833,7 +1878,7 @@ details.smc-ex > summary { cursor: pointer; color: var(--text); font-weight: 500
             <li><strong>読める表の形</strong>：シート「月間」に、月ごとのブロック（表題「令和○年○月行事予定表」・左半分が1〜16日・右半分が17〜31日）が縦に並んだ表です。行事のセルは1行に1件で、「・件名（開始～終了。場所）※補足」の形を読みます。終了時刻なし・場所が先・全角半角の混在・半角かっこ・時刻なし・かっこで囲んだ行も読めます。「（公社）○○総会（10:30～11:10。○○会館）」のように件名の頭にかっこがある行は、時刻の入ったかっこより前を件名として読みます。読めなかった行は「読めない行」に原文で出します</li>
             <li><strong>場所の見比べ方</strong>：両方に場所があれば、ゆるく比べます。片方にもう片方が含まれる（「県庁」と「茨城県庁 本庁舎」）、表が「○○市内」でカレンダーの住所がその市町村、よく似ている、のどれかなら同じ場所とみなし、どれでもなければ「場所が違う」に出します。片方にしか場所が書いていない予定は「場所を要確認」に出します。時刻も違う予定は「時刻が違う」に出し、横に「場所も違う」「場所を要確認」と書き添えます。同じ会場の別の呼び方（略称など）は「場所が違う」に出ることがあります</li>
             <li><strong>照合しないこと</strong>：送迎・出発時刻・運転手・「調整中」など「※」より後ろの補足</li>
-            <li><strong>保存しないこと</strong>：表のファイルは読むだけで書き換えません。表の中身と結果は、このブラウザにも保存しません（画面を閉じると消えます）。ファイルも作りません</li>
+            <li><strong>保存しないこと</strong>：表のファイルは読むだけで書き換えません。表の中身と結果は、このブラウザにも保存しません（画面を閉じると消えます）。ファイルも作りません。保存するのは、載せない語の一覧と「表に載せない」のチェック（予定のIDと日付だけ）です</li>
           </ul>
         </div>
       </details>
@@ -3650,7 +3695,9 @@ function smPrepareCalendar(events, ctx) {
       const s = new Date(ev.start.date + 'T00:00:00');
       const e = ev.end?.date ? new Date(ev.end.date + 'T00:00:00') : new Date(s.getTime() + 86400000);
       for (let d = new Date(s); d < e; d.setDate(d.getDate() + 1)) {
-        out.push({ kind: 'leave', date: smDateStr(d), title: summary, startMin: -1, expect: 'must', reason: '終日の休暇' });
+        // key（v1.26.0）：「表に載せない」チェックを覚えるための鍵。複数日の休暇は日ごとに別のチェックにする
+        const date = smDateStr(d);
+        out.push({ kind: 'leave', date, title: summary, startMin: -1, expect: 'must', reason: '終日の休暇', key: `${ctx.starKey(ev)}|${date}` });
       }
       continue;
     }
@@ -3702,6 +3749,7 @@ function smPrepareCalendar(events, ctx) {
       start: `${pad2(x.s.getHours())}:${pad2(x.s.getMinutes())}`,
       end: `${pad2(x.e.getHours())}:${pad2(x.e.getMinutes())}`,
       startMin, expect, reason,
+      key: ctx.starKey(x.ev),   // v1.26.0：「表に載せない」チェックを覚える鍵（API は予定のID、.ics は件名＋開始日時。運転手用と同じ）
     });
   });
   return out;
@@ -3738,9 +3786,17 @@ function smPairScore(t, c) {
   if (t.ampm === 'PM' && c.startMin < 12 * 60) return 0;        // PM＝12時以降に始まる予定
   const tn = rvNormTitle(t.title);
   if (tn === '予定あり') return c.yotei ? 1 : 0;                 // 表の「予定あり」は、言い換えが「予定あり」になる予定とだけ組む
-  let best = 0;
-  for (const a of c.aliases) best = Math.max(best, rvTitleSim(tn, rvNormTitle(a)));
+  const best = smTitleSim(t, c);
   return best >= RV_MATCH_MIN ? best : 0;
+}
+// 件名の似ている度合い（0〜1）。カレンダー側は言い換えの候補も含めていちばん高い値。
+// 表が「予定あり」なら、言い換えが「予定あり」になる予定だけ 1、ほかは 0（v1.26.0 で smPairScore から切り出した）
+function smTitleSim(t, c) {
+  const tn = rvNormTitle(t.title);
+  if (tn === '予定あり') return c.yotei ? 1 : 0;
+  let best = 0;
+  for (const a of c.aliases || [c.title]) best = Math.max(best, rvTitleSim(tn, rvNormTitle(a)));
+  return best;
 }
 
 // 照合する（同じ日の中だけで組み合わせる）。from・to は 'YYYY-MM-DD'（両端を含む）。
@@ -3790,7 +3846,8 @@ function smMatch(tblItems, calItems, from, to, opts = {}) {
       if (j < 0) return;
       usedT.add(i); usedC.add(j);
       const lc = smLocCheck(t, cEv[j]);
-      rows.push({ v: 'name', cal: cEv[j], tbl: t, note: lc === 'diff' ? '場所も違う' : lc === 'one' ? '場所を要確認' : '' });
+      // sim（v1.26.0）：件名の似ている度合い。画面で「要確認」（おおむね似ている）と「不一致」（まったく違う）に分けるのに使う
+      rows.push({ v: 'name', cal: cEv[j], tbl: t, note: lc === 'diff' ? '場所も違う' : lc === 'one' ? '場所を要確認' : '', sim: smTitleSim(t, cEv[j]) });
     });
     // ③ 残り
     cEv.forEach((c, j) => { if (!usedC.has(j)) rows.push({ v: c.expect === 'must' ? 'cal' : c.expect === 'ask' ? 'ask' : 'none', cal: c, tbl: null }); });
@@ -3833,6 +3890,48 @@ function smPeriod(months, today) {
   const end = new Date(lastM.year, lastM.month, 0);              // 最後の月の末日
   if (start > end) return null;
   return { from: smDateStr(start), to: smDateStr(end), start, endExclusive: new Date(lastM.year, lastM.month, 1) };
+}
+
+// ── 結果の4区分（v1.26.0・CODE_TASK_20 ①） ──
+// smMatch の判定（v）はそのままにして、画面に出すときに「不一致・要確認・一致・その他」にまとめる。
+// 「件名が違う」（name）は件名の似ている度合いで分ける：SM_NAME_NEAR 以上＝要確認（おおむね似ている）、未満＝不一致（まったく違う）。
+// 0.3 は目安（利用者の実際の表で試して調整する。数字はここ1か所だけ）
+const SM_NAME_NEAR = 0.3;
+const SM_CATS = ['ng', 'chk', 'ok', 'etc'];
+const SM_CAT_LABEL = { ng: '不一致', chk: '要確認', ok: '一致', etc: 'その他' };
+// 行ですること（不一致・要確認だけ）。一致・その他は空
+const SM_TODO = {
+  cal: '表に書き足す（載せない予定ならチェック）', tbl: '表から消すか、カレンダーに入れる',
+  time: '正しいほうに合わせる', loc: '正しいほうに合わせる',
+  ask: '外出なら表に書き足す、違えばチェック', locq: '場所を書き足すか確かめる', bad: '表の書き方を確かめる',
+};
+// row：smMatch の1行／skipped：「表に載せない」とチェックした予定の鍵の集まり（Set）
+// 戻り値 { cat, todo, checked }。checked は「表に載せない」とチェックして「その他」に移した行
+function smCategory(row, skipped) {
+  const v = row.v;
+  if ((v === 'cal' || v === 'ask') && row.cal?.key && skipped?.has(row.cal.key)) return { cat: 'etc', todo: '', checked: true };
+  if (v === 'ok') return { cat: 'ok', todo: '' };
+  if (v === 'none' || v === 'skip') return { cat: 'etc', todo: '' };
+  if (v === 'name') {
+    return (row.sim || 0) >= SM_NAME_NEAR
+      ? { cat: 'chk', todo: '同じ予定か確かめる' }
+      : { cat: 'ng', todo: '同じ時刻に別の予定。表とカレンダーのどちらが正しいか確かめる' };
+  }
+  if (v === 'ask' || v === 'locq' || v === 'bad') return { cat: 'chk', todo: SM_TODO[v] };
+  return { cat: 'ng', todo: SM_TODO[v] || '' };      // cal・tbl・time・loc
+}
+
+// 照合する期間のすべての日付（'YYYY-MM-DD'。両端を含む）。予定のない日も表に出すため
+function smDateList(from, to) {
+  const out = [];
+  for (let d = new Date(from + 'T00:00:00'); smDateStr(d) <= to; d.setDate(d.getDate() + 1)) out.push(smDateStr(d));
+  return out;
+}
+
+// 「表の書き方」の1行（v1.26.0 ④）：・件名（開始～終了。場所）。場所が空なら ・件名（開始～終了）。時刻の区切りは全角の「～」
+function smTableLine(c) {
+  const t = `${c.start}～${c.end}`;
+  return `・${c.title}（${t}${c.loc ? '。' + c.loc : ''}）`;
 }
 
 // ── app.js ──
@@ -3925,6 +4024,15 @@ for (const b of Object.values(EV_XF)) {
 
 
 const CHANGELOG = [
+  {
+    version: '1.26.0', date: '2026-12-10',
+    changes: [
+      { type: 'change', text: '【テスト運用中】行事予定表の突き合わせの結果を、「不一致」「要確認」「一致」「その他」の4つの区分にまとめました。不一致・要確認の行には、その行ですることを1行で書きます。上の区分のカードを押すと、その区分の行だけに絞り込めます' },
+      { type: 'change', text: '【テスト運用中】行事予定表の突き合わせの表を、左に月間行事予定表・右に Googleカレンダーの並びにし、照合する期間のすべての日付を出すようにしました。一致した予定と表に載せない予定も同じ表に時刻順で並べます（「一致した予定を見る」「表に載せないと判定した予定」の欄はなくしました）。表の見出しは画面の上に止まります' },
+      { type: 'feature', text: '【テスト運用中】行事予定表の突き合わせで、「行事予定表にない」「判断が要る」の行に、表の書き方の1行をコピーするボタンと、「表に載せない」のチェックを付けました。チェックした予定は「その他」に移り、次に照合したときも覚えています。「時刻が違う」の行では、カレンダーの時刻をコピーできます' },
+      { type: 'change', text: '【テスト運用中】行事予定表の突き合わせの説明を短くし、詳しい判定のしかたは結果のいちばん下の「判定のしかた」にまとめました' },
+    ],
+  },
   {
     version: '1.25.0', date: '2026-12-09',
     changes: [
@@ -7679,7 +7787,7 @@ async function smRun() {
     const months = new Set(smSheet.months.map(m => `${m.year}-${pad(m.month)}`));
     const inMonths = x => months.has(x.date.slice(0, 7));
     const res = smMatch(smSheet.items.filter(inMonths), cal.filter(inMonths), per.from, per.to, { allDay });
-    smRender(res, per, allDay);
+    smRender(res, per, allDay, holidays);
     setLog('logSchedule', '', '');
   } catch (e) {
     console.error(e);
@@ -7690,71 +7798,165 @@ async function smRun() {
     btn.disabled = false;
   }
 }
-// 結果（日ごとの対照表）。食い違いのある日だけ出し、その日の一致した予定も薄く並べる。
-// v1.25.0：表に載せない予定（'none'・'skip'）は日ごとの表から外し、下の折りたたみに理由ごとにまとめる。
-//          「行事予定表にない」「判断が要る」には、判定の下に理由を小さく出す
+// 結果（v1.26.0・CODE_TASK_20・見本の案B）：照合する期間のすべての日付を、左に行事予定表・右にカレンダーで並べる。
+// 判定（smMatch の v）は「不一致・要確認・一致・その他」の4区分にまとめ（smCategory）、元の判定名は区分の下に小さく残す。
+// 上のカードを押すとその区分だけに絞る（絞り込みはその場だけで保存しない）。表は画面の幅に収め、見出しはページの上端に止める
 const smMd = s => { const d = new Date(s + 'T00:00:00'); return `${d.getMonth() + 1}/${d.getDate()}（${DAYS_JA[d.getDay()]}）`; };
-function smRender(res, per, allDay) {
+let smLast = null;          // 直前の照合結果 { res, per, allDay, holidays }（チェックや絞り込みで描き直すため。変数に持つだけで保存しない）
+let smFilter = 'all';       // 選んでいるカード（'all' か SM_CATS のどれか）
+let smRowRefs = [];         // 画面の行の番号 → 行（チェックボックス・コピーのボタンと対応）
+
+// 「表に載せない」チェック（v1.26.0 ⑤）。このブラウザに保存し、次に照合したときも覚えておく。
+//   鍵は運転手用の選択と同じ（API は予定のID、.ics は件名＋開始日時。複数日の休暇は日付も付ける）。保存するのは鍵と日付だけで、表の中身は保存しない
+//   値：{ date: 予定の日付 }。予定の日付から120日を過ぎた記録は、保存のときに消す
+const SM_SKIP_KEY = 'gcal_sm_skip_choices';
+function smLoadSkips() {
+  try { return JSON.parse(localStorage.getItem(SM_SKIP_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+function smSaveSkips(choices) {
+  const limit = new Date(); limit.setDate(limit.getDate() - 120);
+  const keep = Object.fromEntries(Object.entries(choices).filter(([, v]) => !v.date || new Date(v.date + 'T00:00:00') >= limit));
+  try { localStorage.setItem(SM_SKIP_KEY, JSON.stringify(keep)); } catch (e) {}
+}
+function smSetSkip(i, on) {
+  const r = smRowRefs[i];
+  if (!r?.cal?.key) return;
+  const choices = smLoadSkips();
+  if (on) choices[r.cal.key] = { date: r.cal.date || r.date };
+  else delete choices[r.cal.key];
+  smSaveSkips(choices);
+  smRenderTable();                                   // その行はすぐ「その他」へ（外せば元の区分へ）。カードの件数も数え直す
+}
+function smClearSkips() {
+  try { localStorage.removeItem(SM_SKIP_KEY); } catch (e) {}
+  smRenderTable();
+}
+function smSetFilter(cat) {
+  smFilter = (cat === smFilter && cat !== 'all') ? 'all' : cat;   // 選んでいるカードをもう一度押すと「すべて」に戻る
+  smRenderTable();
+}
+// 表の書き方の1行・時刻をクリップボードへ。書けない環境では、文字を選んだ状態で見せて Ctrl+C を頼む
+async function smCopy(i, btn) {
+  const r = smRowRefs[i];
+  if (!r?.cal) return;
+  const text = r.v === 'time' ? `${r.cal.start}～${r.cal.end}` : smTableLine(r.cal);
+  const msg = btn.parentNode.querySelector('.smc-copied');
+  try {
+    await navigator.clipboard.writeText(text);
+    msg.textContent = 'コピーしました';
+    setTimeout(() => { msg.textContent = ''; }, 1500);
+  } catch (e) {
+    msg.innerHTML = '<input class="smc-copybox" readonly><span>Ctrl+C でコピーしてください</span>';
+    const box = msg.querySelector('input');
+    box.value = text;
+    box.select();
+  }
+}
+
+function smRender(res, per, allDay, holidays) {
+  smLast = { res, per, allDay, holidays: holidays || new Map() };
+  smFilter = 'all';                                  // 照合し直したら「すべて」から
   const el = document.getElementById('smResult');
   el.hidden = false;
-  const md = smMd;
-  const calText = c => !c ? '' : c.kind === 'leave' ? `終日　${c.title}` : `${c.start}–${c.end} ${c.title}${c.loc ? `（${c.loc}）` : ''}`;
+  smRenderTable();
+}
+function smRenderTable() {
+  if (!smLast) return;
+  const { res, per, allDay, holidays } = smLast;
+  const el = document.getElementById('smResult');
   const e = s => escHtml(String(s || ''));
-  const c = res.counts;
-  const bad = ['time', 'loc', 'locq', 'cal', 'tbl', 'name', 'ask', 'bad'];
-  const total = bad.reduce((a, k) => a + c[k], 0);
-  let h = `<div class="smc-note">照合した期間：${md(per.from)}〜${md(per.to)}（今日以降）・Googleカレンダー ${res.nCal}件／月間行事予定表 ${res.nTbl}件</div>`;
-  if (!allDay) h += `<div class="smc-note">⚠ .ics で読み込んでいるため終日予定がなく、休暇は照合していません${res.skippedLeaves ? `（表の休暇 ${res.skippedLeaves}件）` : ''}。</div>`;
-  if (!total) {
-    h += `<div class="smc-none">✓ 食い違いはありませんでした（${md(per.from)}〜${md(per.to)}・${c.ok}件を照合）</div>`;
+  const calText = c => !c ? '' : c.kind === 'leave' ? `終日　${c.title}` : `${c.start}–${c.end} ${c.title}${c.loc ? `（${c.loc}）` : ''}`;
+  const skips = smLoadSkips();
+  const skipped = new Set(Object.keys(skips));
+  // 期間のすべての日付に、その日の行（区分つき）を付ける
+  const byDate = new Map(res.days.map(d => [d.date, d.rows]));
+  const days = smDateList(per.from, per.to).map(date => ({
+    date, rows: (byDate.get(date) || []).map(r => ({ ...r, date, ...smCategory(r, skipped) })),
+  }));
+  const count = { ng: 0, chk: 0, ok: 0, etc: 0 };
+  days.forEach(d => d.rows.forEach(r => count[r.cat]++));
+  const all = SM_CATS.reduce((a, k) => a + count[k], 0);
+
+  let h = `<div class="smc-note">照合した期間：${smMd(per.from)}〜${smMd(per.to)}（今日以降）・Googleカレンダー ${res.nCal}件／月間行事予定表 ${res.nTbl}件</div>`;
+  if (!allDay) h += `<div class="smc-note">⚠ .ics で読み込んでいるため、休暇は照合していません${res.skippedLeaves ? `（表の休暇 ${res.skippedLeaves}件）` : ''}。</div>`;
+  if (!count.ng && !count.chk) h += '<div class="smc-none">✓ 直すところはありません</div>';
+  // 区分のカード（押すと絞り込む）。並びは 不一致・要確認・一致・その他・すべて
+  const chip = (k, label, n) => `<button type="button" class="smc-chip smc-c-${k}${smFilter === k ? ' smc-on' : ''}" aria-pressed="${smFilter === k}" onclick="smSetFilter('${k}')">${label}<b>${n}</b></button>`;
+  h += '<div class="smc-sum">' + SM_CATS.map(k => chip(k, SM_CAT_LABEL[k], count[k])).join('') + chip('all', 'すべて', all) + '</div>';
+
+  smRowRefs = [];
+  const shown = smFilter === 'all' ? days : days.map(d => ({ ...d, rows: d.rows.filter(r => r.cat === smFilter) })).filter(d => d.rows.length);
+  if (!shown.length) {
+    h += '<div class="smc-note smc-empty">該当する予定はありません</div>';
   } else {
-    h += '<div class="smc-sum">' + bad.map(k => `<span class="smc-chip">${SM_LABEL[k]}<b>${c[k]}</b></span>`).join('') + `<span class="smc-chip">一致<b>${c.ok}</b></span></div>`;
-    h += '<div class="smc-wrap"><table class="smc-tbl"><tr><th>日</th><th>Googleカレンダー</th><th>月間行事予定表（運転手用）</th><th>判定</th></tr>';
-    res.days.filter(d => d.rows.some(r => bad.includes(r.v))).forEach(d => {
-      const rows = d.rows.filter(r => r.v !== 'none' && r.v !== 'skip');   // 表に載せない予定は下の折りたたみへ
-      rows.forEach((r, i) => {
-        const dim = r.v === 'ok';
-        // 理由：カレンダー側だけの行（行事予定表にない・判断が要る）に出す
-        const why = (r.v === 'cal' || r.v === 'ask') && r.cal?.reason ? `<div class="smc-why">${e(r.cal.reason)}</div>` : '';
-        h += `<tr class="${dim ? 'smc-dim' : ''}">${i === 0 ? `<td class="smc-day" rowspan="${rows.length}">${md(d.date)}</td>` : ''}`
-          + `<td class="${r.cal ? '' : 'smc-miss'}">${e(calText(r.cal))}</td>`
-          + `<td class="${r.tbl ? '' : 'smc-miss'}">${e(r.tbl?.raw || '')}</td>`
-          + `<td class="smc-v">${dim ? SM_LABEL[r.v] : `<span class="smc-tag smc-t-${r.v}">${SM_LABEL[r.v]}</span>`}`
-          + `${r.note ? `<div class="smc-sub">（${e(r.note)}）</div>` : ''}${why}</td></tr>`;   // 時刻も場所も違うときなどの注記
+    h += '<table class="smc-tbl smc-main"><colgroup><col class="smc-c-day"><col><col><col class="smc-c-v"><col class="smc-c-op"></colgroup>'
+      + '<thead><tr><th>日付</th><th>月間行事予定表（運転手用）</th><th>Googleカレンダー</th><th>区分・すること</th><th>操作</th></tr></thead><tbody>';
+    shown.forEach(d => {
+      const wd = new Date(d.date + 'T00:00:00').getDay();
+      const hol = holidays.get(d.date);
+      const dayTd = n => `<td class="smc-day${wd === 0 || wd === 6 || hol ? ' smc-off' : ''}" rowspan="${n}">${smMd(d.date)}${hol ? `<span class="smc-hol">${e(hol)}</span>` : ''}</td>`;
+      if (!d.rows.length) {                          // 予定が両方ともない日
+        h += `<tr class="smc-emptyday">${dayTd(1)}<td>（予定なし）</td><td>（予定なし）</td><td></td><td></td></tr>`;
+        return;
+      }
+      d.rows.forEach((r, i) => {
+        const idx = smRowRefs.push(r) - 1;
+        const loud = r.cat === 'ng' || r.cat === 'chk';
+        // 区分の下の小さな字：元の判定名・注記・理由（チェックした予定は「表に載せないとチェック」）
+        const why = r.checked ? '表に載せないとチェック' : (r.cal && (r.v === 'cal' || r.v === 'ask' || r.v === 'none' || r.v === 'skip') ? r.cal.reason : '');
+        const detail = [SM_LABEL[r.v], r.note, why].filter(Boolean).join('・');
+        let op = '';
+        if (r.v === 'cal' || r.v === 'ask') {
+          if (r.cal?.kind === 'event' && !r.checked) op += `<button type="button" class="smc-mini" onclick="smCopy(${idx}, this)">📋 表の書き方でコピー</button>`;
+          if (r.cal?.key) op += `<label class="smc-skip"><input type="checkbox"${r.checked ? ' checked' : ''} onchange="smSetSkip(${idx}, this.checked)"> 表に載せない</label>`;
+        } else if (r.v === 'time') {
+          op += `<button type="button" class="smc-mini" onclick="smCopy(${idx}, this)">📋 時刻をコピー</button>`;
+        }
+        if (op.includes('smCopy')) op += '<span class="smc-copied" aria-live="polite"></span>';
+        h += `<tr class="smc-r-${r.cat}">${i === 0 ? dayTd(d.rows.length) : ''}`
+          + `<td class="smc-tb${!r.tbl && loud ? ' smc-miss' : ''}">${e(r.tbl?.raw || '')}</td>`
+          + `<td class="${!r.cal && loud ? 'smc-miss' : ''}">${e(calText(r.cal))}</td>`
+          + `<td class="smc-v"><span class="smc-tag smc-t-${r.cat}">${SM_CAT_LABEL[r.cat]}</span>`
+          + `${r.cat !== 'ok' && detail ? `<div class="smc-why">${e(detail)}</div>` : ''}`
+          + `${r.todo ? `<div class="smc-todo">→ ${e(r.todo)}</div>` : ''}</td>`
+          + `<td class="smc-op">${op}</td></tr>`;
       });
     });
-    h += '</table></div>';
+    h += '</tbody></table>';
   }
-  h += smExcludedHtml(res.excluded);
-  if (total) {
-    h += '<div class="smc-note">食い違いのある日だけ出します（その日の一致した予定も薄く並べます）。判定の下の小さな字は、そう判定した理由です。'
-      + '「行事予定表にない」は、場所が庁外・前後に「移動」・件名が「予定あり」などに変わる予定で場所なし・17時以降のどれかに当たる予定です。'
-      + '「判断が要る」は、場所が空でどれにも当たらない予定です（移動を入れていないだけの外出かもしれません）。'
-      + '業務報告など ⚙設定の「行事予定表に載せない予定」の語を含む予定と、人名で「来客あり」になる予定は、場所や時刻にかかわらず表に載せない予定とし、照合の相手にもしません（表に書いてあれば「Googleカレンダーにない」に出ます）。'
-      + '庁内の会議と「移動」も表に載せない予定です（表に書いてあれば一致にします）。表に載せないと判定した予定は「表に載せないと判定した予定」の欄に理由ごとにまとめます。'
-      + '場所はゆるく比べます（片方に含まれる・「○○市内」と住所の市町村が同じ・よく似ている、なら同じ場所）。片方にしか場所がない予定は「場所を要確認」に出します。</div>';
-  }
-  if (res.ok.length) {
-    h += `<details class="smc-ok"><summary>一致した予定 ${res.ok.length}件を見る</summary><div class="smc-wrap"><table class="smc-tbl">`
-      + '<tr><th>日</th><th>Googleカレンダー</th><th>月間行事予定表（運転手用）</th></tr>'
-      + res.ok.map(r => `<tr><td class="smc-day">${md(r.date)}</td><td>${e(calText(r.cal))}</td><td>${e(r.tbl?.raw)}</td></tr>`).join('')
-      + '</table></div></details>';
-  }
+  h += smHowHtml(days, Object.keys(skips).length, allDay);
   el.innerHTML = h;
 }
-// 表に載せないと判定した予定（v1.25.0・見本の案A）：初めは閉じた欄。中は理由ごとの小見出しと表（件数の多い理由から）
-function smExcludedHtml(list) {
-  if (!list || !list.length) return '';
+// 判定のしかた（v1.26.0 ⑥）：結果の最下部の閉じた欄。表に載せない予定は理由ごとの件数だけを出す
+function smHowHtml(days, nSkips, allDay) {
   const e = s => escHtml(String(s || ''));
-  const groups = new Map();
-  list.forEach(x => { const k = x.reason || '（理由なし）'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
-  const sorted = [...groups].sort((a, b) => b[1].length - a[1].length);
-  return `<details class="smc-ex"><summary>表に載せないと判定した予定 ${list.length}件</summary>`
-    + sorted.map(([why, l]) => `<div class="smc-grp">${e(why)}<span class="smc-grp-n">${l.length}件</span></div>`
-      + '<div class="smc-wrap"><table class="smc-tbl smc-fix"><colgroup><col class="smc-c-day"><col class="smc-c-time"><col><col class="smc-c-loc"></colgroup>'
-      + '<tr><th>日付</th><th>時刻</th><th>件名</th><th>場所</th></tr>'
-      + l.map(x => `<tr><td class="smc-day">${smMd(x.date)}</td><td class="smc-nowrap">${e(x.start)}–${e(x.end)}</td><td>${e(x.title)}</td><td>${e(x.loc)}</td></tr>`).join('')
-      + '</table></div>').join('')
+  const reasons = new Map();
+  days.forEach(d => d.rows.forEach(r => {
+    if (r.cat !== 'etc') return;
+    const k = r.checked ? '表に載せないとチェック' : (r.cal?.reason || '（理由なし）');
+    reasons.set(k, (reasons.get(k) || 0) + 1);
+  }));
+  const rs = [...reasons].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${e(k)} ${n}件`).join('・') || 'ありません';
+  return '<details class="smc-ex smc-how"><summary>判定のしかた</summary>'
+    + '<div class="smc-grp">4つの区分</div><ul>'
+    + '<li>不一致：行事予定表にない／Googleカレンダーにない／時刻が違う／場所が違う／件名がまったく違う（同じ時刻の別の予定）</li>'
+    + '<li>要確認：判断が要る／件名がおおむね似ている／場所を要確認（片方にだけ場所）／読めない行</li>'
+    + '<li>一致：何もしなくてよい予定</li>'
+    + '<li>その他：表に載せない予定と、「表に載せない」とチェックした予定</li></ul>'
+    + '<div class="smc-grp">「行事予定表にない」になる予定</div><ul>'
+    + '<li>場所が庁外、前後に「移動」がある、件名が「予定あり」などに変わる予定で場所なし、17時以降のどれかに当たる予定</li>'
+    + '<li>場所が空でどれにも当たらない予定は「判断が要る」です（移動を入れていないだけの外出かもしれません）</li></ul>'
+    + '<div class="smc-grp">表に載せない予定</div><ul>'
+    + '<li>⚙設定の「行事予定表に載せない予定」の語を含む予定と、人名で「来客あり」になる予定（照合の相手にもしません）</li>'
+    + '<li>庁内の会議、「移動」の予定、「表に載せない」とチェックした予定</li>'
+    + `<li>今回の内訳：${rs}</li>`
+    + '<li>チェックはこのブラウザに保存し、次に照合したときも覚えています。.ics で読み込んだ予定は件名＋開始日時で覚えるので、件名や時刻を変えるとチェックが外れます</li></ul>'
+    + (nSkips ? `<button type="button" class="btn btn-secondary btn-sm" onclick="smClearSkips()">チェックした予定 ${nSkips}件をすべて元に戻す</button>` : '')
+    + '<div class="smc-grp">照合しないこと</div><ul>'
+    + '<li>「※」より後ろの補足（送迎・出発時刻・運転手など）</li>'
+    + (allDay ? '' : '<li>休暇（.ics には終日予定がないため）</li>')
+    + '</ul><div class="smc-grp">場所の比べ方</div><ul>'
+    + '<li>ゆるく比べます。片方に含まれる、「○○市内」と住所の市町村が同じ、よく似ている、なら同じ場所とみなします</li></ul>'
     + '</details>';
 }
 // 表から読み取った内容（v1.25.0・見本の案A）：読み込んだ直後から見られる閉じた欄。月ごとに表の全行（空行を除く）を日付順に、
@@ -8684,6 +8886,10 @@ window.resetDriverStart  = resetDriverStart;
 window.setDriverStarChoice = setDriverStarChoice;
 window.smOnFile = smOnFile;
 window.smRun = smRun;
+window.smSetFilter = smSetFilter;   // v1.26.0：結果画面のカード・チェック・コピー
+window.smSetSkip = smSetSkip;
+window.smClearSkips = smClearSkips;
+window.smCopy = smCopy;
 window.setWeekCount  = setWeekCount;
 window.copyProcessLog = copyProcessLog;
 window.toggleDetailLogs = toggleDetailLogs;
