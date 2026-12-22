@@ -1020,6 +1020,24 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 /* 📋 行事予定表の突き合わせ（v1.24.0〜・テスト運用中）。クラス名は smc- で始める（ほかと衝突させない） */
 .smc-card { border: 2px solid var(--sched); }
 .smc-title { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+/* v1.27.0：💬 運転手へのLINEメモ（見本の案A：運転手ごとの欄を縦に並べる）。色は突き合わせの変数をそのまま使い、ライト・ダークの両方で読めるようにする */
+.dm-box { border-top: 1px solid var(--border); margin-top: 18px; padding-top: 14px; }
+.dm-title { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.dm-src { font-size: 0.8rem; margin-bottom: 8px; }
+.dm-src b { font-weight: 500; }
+.dm-period { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.8rem; margin-bottom: 6px; }
+.dm-period input[type=date] { width: auto; margin: 0; font: inherit; padding: 3px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface2); color: var(--text); }
+.dm-period input[type=date]::-webkit-calendar-picker-indicator { filter: var(--picker-filter); }
+.dm-dow { color: var(--text-muted); }
+.dm-warn { background: var(--sm-ng-bg); border-left: 4px solid var(--sm-ng); color: var(--text); font-size: 0.8rem; padding: 8px 10px; border-radius: 6px; margin: 8px 0 10px; line-height: 1.6; }
+.dm-warn b { color: var(--sm-ng); }
+.dm-drv { margin-bottom: 12px; }
+.dm-drv-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 0.85rem; font-weight: 700; color: var(--text); }
+.dm-cnt { font-weight: 400; color: var(--text-muted); font-size: 0.75rem; }
+.dm-text { width: 100%; font: inherit; font-size: 0.8rem; line-height: 1.6; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); color: var(--text); resize: vertical; box-sizing: border-box; }
+.dm-unset { font-size: 0.8rem; border: 1px dashed var(--sm-ng); border-radius: 8px; padding: 8px 10px; color: var(--text); white-space: pre-line; line-height: 1.6; margin-bottom: 6px; }
+.dm-unset b { color: var(--sm-ng); }
+.dm-all { display: flex; justify-content: flex-end; margin-top: 4px; }
 .smc-result { margin-top: 12px; }
 .smc-result[hidden] { display: none; }
 .smc-note { font-size: 0.78rem; color: var(--text-muted); margin: 6px 0; line-height: 1.6; }
@@ -1091,7 +1109,7 @@ details.smc-ex > summary { cursor: pointer; color: var(--text); font-weight: 500
   <div class="header-row">
     <h1>Googleカレンダー → Excel 変換<span class="header-suffix">（Webアプリ）</span></h1>
     <div class="header-actions">
-      <div class="header-version" onclick="showChangelog()" title="クリックで更新履歴を表示">v1.26.0&nbsp;&nbsp;•&nbsp;&nbsp;2026-12-10</div>
+      <div class="header-version" onclick="showChangelog()" title="クリックで更新履歴を表示">v1.27.0&nbsp;&nbsp;•&nbsp;&nbsp;2026-12-23</div>
       <button type="button" class="hdr-btn" id="themeBtn" onclick="toggleTheme()" title="ダーク／ライトを切り替え">🌙</button>
       <button type="button" class="hdr-btn" id="navReviewBtn" onclick="toggleView('review')" title="月別の振り返り（テスト運用中）">📈 振り返り<span class="test-badge">テスト</span></button>
       <button type="button" class="hdr-btn" id="navSettingsBtn" onclick="toggleView('settings')" title="一度決めたらあまり変えない設定">⚙ 設定</button>
@@ -1370,6 +1388,20 @@ details.smc-ex > summary { cursor: pointer; color: var(--text); font-weight: 500
   <!-- v1.25.0：表から読み取った内容（読み込んだ直後から見られる閉じた欄） -->
   <div id="smRead" class="smc-result" hidden></div>
   <div id="smResult" class="smc-result" hidden></div>
+  <!-- v1.27.0（CODE_TASK_21・見本の案A）：運転手へのLINEメモ。読み込んだ表から運転手ごとの文章を作る。
+       表の中身・メモは変数に持つだけで、localStorage にも保存しない。LINE への送信はしない（コピーだけ） -->
+  <div class="dm-box" id="dmBox">
+    <div class="dm-title">💬 運転手へのLINEメモ <span class="test-badge">テスト運用中</span></div>
+    <p class="hint" id="dmIdle">行事予定表を選ぶと使えます。</p>
+    <p class="hint" id="dmHint" hidden>【テスト運用中】読み込んだ行事予定表から、運転手ごとに LINE へ貼る文章を作ります。照合していなくても作れます。<b>表を直したら、もう一度表を選んでから作ってください。</b>メモはこの画面に出すだけで、保存しません。</p>
+    <div class="dm-src" id="dmSrc" hidden></div>
+    <div class="dm-period">期間
+      <input type="date" id="dmFrom" onchange="dmRender()"><span class="dm-dow" id="dmFromDow"></span>〜<input type="date" id="dmTo" onchange="dmRender()"><span class="dm-dow" id="dmToDow"></span>
+      <button type="button" class="btn btn-primary" id="dmBtn" onclick="dmMake()" disabled>📝 メモを作る</button>
+    </div>
+    <div class="log" id="logMemo"></div>
+    <div id="dmResult" hidden></div>
+  </div>
 </div>
 
 </div><!-- /viewMain -->
@@ -1879,6 +1911,19 @@ details.smc-ex > summary { cursor: pointer; color: var(--text); font-weight: 500
             <li><strong>場所の見比べ方</strong>：両方に場所があれば、ゆるく比べます。片方にもう片方が含まれる（「県庁」と「茨城県庁 本庁舎」）、表が「○○市内」でカレンダーの住所がその市町村、よく似ている、のどれかなら同じ場所とみなし、どれでもなければ「場所が違う」に出します。片方にしか場所が書いていない予定は「場所を要確認」に出します。時刻も違う予定は「時刻が違う」に出し、横に「場所も違う」「場所を要確認」と書き添えます。同じ会場の別の呼び方（略称など）は「場所が違う」に出ることがあります</li>
             <li><strong>照合しないこと</strong>：送迎・出発時刻・運転手・「調整中」など「※」より後ろの補足</li>
             <li><strong>保存しないこと</strong>：表のファイルは読むだけで書き換えません。表の中身と結果は、このブラウザにも保存しません（画面を閉じると消えます）。ファイルも作りません。保存するのは、載せない語の一覧と「表に載せない」のチェック（予定のIDと日付だけ）です</li>
+          </ul>
+          <h4>💬 運転手へのLINEメモ <span class="test-badge">テスト運用中</span></h4>
+          <p>読み込んだ行事予定表から、運転手ごとに LINE へ貼る文章（「○○運転手」「【今週・来週の予定】」「・18日（金）…」の形）を作ります。突き合わせの結果の下にあり、照合していなくても使えます。</p>
+          <ol>
+            <li>表を直して保存したら、「📂 行事予定表（.xlsx）を選ぶ」で<strong>もう一度表を選びます</strong>。「使う表」にファイル名と読み込んだ時刻が出るので、直した表かどうかを確かめてください</li>
+            <li>期間を確かめて「<strong>📝 メモを作る</strong>」を押します。初めは「今日の翌日」から「来週の金曜」までです（木曜に開けば金曜〜来週金曜）。日付は直せますが、覚えません</li>
+            <li>運転手ごとの「📋 コピー」か「📋 すべてコピー」（全員分を空行で区切ったもの）でコピーし、LINE に自分で貼って送ります。アプリから LINE へは送りません</li>
+          </ol>
+          <ul>
+            <li><strong>日ごとの中身</strong>：表に書いてある行を、そのままの字で出します（頭の「・」だけ取ります）。1日に2件以上あれば、日付の下に「○」を付けて1件ずつ並べます。平日は期間内の全日を出し、表に行がなければ「通常どおり」、表が空の祝日は「【祝日】」と出します。年末年始（12/29〜1/3）で表が空の日は出しません。土日は表に予定がある日だけ出します</li>
+            <li><strong>運転手の振り分け</strong>：Excel の出力と同じ決め方です。平日は終日予定「○○運転手」があればその人、なければ ⚙設定の「🚗 担当運転手」の曜日割当です（「運転手なし」の日も曜日割当の人に入れます）。土日は終日予定「○○運転手」の人だけです。見出しは、その人の日が今週・来週のどちらにあるかで【今週・来週の予定】【来週の予定】【今週の予定】になります</li>
+            <li><strong>警告</strong>：担当の決まらない土日（終日予定「○○運転手」がない）と、曜日割当のない平日は、どの運転手の文章にも入れず、下の「⚠担当が決まっていない日」に出します（コピーには入りません）。表にまだない月の平日は「⚠表に未記入」として文章に入れます。どれも結果の上に赤で出ます。.ics で読み込んでいるときは終日予定が使えないので、曜日割当だけで振り分けます</li>
+            <li><strong>保存しないこと</strong>：表の中身とメモは、このブラウザにも保存しません（画面を閉じると消えます）。コピーはクリップボードに書くだけです</li>
           </ul>
         </div>
       </details>
@@ -3934,7 +3979,146 @@ function smTableLine(c) {
   return `・${c.title}（${t}${c.loc ? '。' + c.loc : ''}）`;
 }
 
+// ── driver-memo.js ──
+// 💬 運転手へのLINEメモ（v1.27.0・CODE_TASK_21。指示書の中の題は20・テスト運用中）
+// 読み込んだ行事予定表（smParseSheet の lines）から、運転手ごとに LINE へ貼る文章を作る。
+// ここは計算だけ（画面・保存・通信には触れない）。名前は dm〜 で本体と衝突させない。
+// 運転手の割り振り（終日予定「○○運転手」と⚙設定の曜日割当）は Excel 出力と共用する（dmCollectDirectives・dmResolveDriver）。
+
+const DM_DOW = ['日', '月', '火', '水', '木', '金', '土'];
+const dmYmd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dmDate = s => new Date(s + 'T00:00:00');
+const dmAddDays = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; };
+
+// 今日の次の月曜（今日が月曜なら7日後）。「来週」はこの日から始まる週
+function dmNextMonday(today) {
+  const dow = today.getDay();
+  return dmAddDays(today, (8 - dow) % 7 || 7);
+}
+
+// 期間の初期値：開始＝今日の翌日、終了＝来週の金曜。戻り値は 'YYYY-MM-DD' の組
+//   木曜 12/17 → 12/18〜12/25／水曜 → 木〜来週金曜／月曜 → 火〜来週金曜
+function dmDefaultPeriod(today) {
+  return { from: dmYmd(dmAddDays(today, 1)), to: dmYmd(dmAddDays(dmNextMonday(today), 4)) };
+}
+
+// 「18日（金）」の形
+function dmDayLabel(ymd) {
+  const d = dmDate(ymd);
+  return `${d.getDate()}日（${DM_DOW[d.getDay()]}）`;
+}
+
+// 年末年始の閉庁日（12/29〜1/3）。Excel 出力の closedWeekdays と同じ決め方
+function dmIsClosed(ymd) {
+  const d = dmDate(ymd), mo = d.getMonth() + 1, da = d.getDate();
+  return (mo === 12 && da >= 29) || (mo === 1 && da <= 3);
+}
+
+// 予定の一覧から、終日予定の運転手指定を日付ごとに集める（Excel 出力と共用）。
+//   戻り値 Map 'YYYY-MM-DD' → { hide:boolean, text:string|undefined, name:string|undefined }
+//   同じ日に指定が2つ以上あれば、あとの予定が勝つ（hide は1つでもあれば立つ）。parse は parseDriverDirective を渡す
+function dmCollectDirectives(events, parse) {
+  const map = new Map();
+  (events || []).forEach(ev => {
+    if (ev.start?.dateTime) return;                 // 終日の予定だけ
+    const ymd = ev.start?.date;
+    if (!ymd) return;
+    const dir = parse(ev.summary);
+    if (!dir) return;
+    const cur = map.get(ymd) || { hide: false };
+    if (dir.type === 'hide') cur.hide = true;
+    else if (dir.type === 'text') cur.text = dir.text;
+    else cur.name = dir.name;
+    map.set(ymd, cur);
+  });
+  return map;
+}
+
+// その日の運転手欄の決め方（Excel 出力と共用）。d は曜日の番号（0=月〜4=金。土日は 5・6）
+//   cfg = { names:[月〜金の名前], raw:[月〜金の割当 'MW'|'TF'|''] }（⚙設定の🚗担当運転手）
+//   戻り値 { type:'hide' } / { type:'text', text } / { type:'name', name } / { type:'missing', reason }
+//   優先順は v1.9.3 からの Excel 出力と同じ：運転手なし → ※以降の自由文 → 終日予定の名前 → 曜日割当
+function dmResolveDriver(dir, d, cfg) {
+  if (dir?.hide) return { type: 'hide' };
+  if (dir?.text) return { type: 'text', text: dir.text };
+  const name = dir?.name || (d < 5 ? cfg.names[d] : '');
+  if (name) return { type: 'name', name };
+  if (d >= 5) return { type: 'missing', reason: 'weekend' };
+  return { type: 'missing', reason: cfg.raw[d] === '' ? '曜日割当が「なし」' : '名前が未入力' };
+}
+
+// 表の1行 → メモの1件。画面に出す原文（raw）のまま、頭の「・」と前後の空白だけ取る（全角・半角は変えない）
+const dmLineText = raw => String(raw ?? '').replace(/^[\s　]*[・･]?/, '').replace(/[\s　]+$/, '');
+
+// その日の行（1件なら日付のすぐ後ろ、2件以上なら「○」を付けて1件ずつ）
+function dmDayBlock(ymd, texts) {
+  const head = '・' + dmDayLabel(ymd);
+  return texts.length === 1 ? head + texts[0] : [head, ...texts.map(t => '○' + t)].join('\n');
+}
+
+// メモを作る。
+//   args = { from, to:'YYYY-MM-DD', today:Date, lines:smParseSheet の lines, months:[{year,month}],
+//            directives:Map（dmCollectDirectives。.ics では空）, cfg（dmResolveDriver と同じ）, holidays:Map, ics:boolean }
+//   戻り値 { drivers:[{ name, text, days }], unassigned:'⚠担当が決まっていない日…'（コピーしない）, warnings:[…], all:全員分 }
+function dmBuildMemo(args) {
+  const { from, to, today, lines = [], months = [], directives = new Map(), cfg, holidays = new Map(), ics = false } = args;
+  const inSheet = new Set(months.map(m => `${m.year}-${String(m.month).padStart(2, '0')}`));
+  const byDate = new Map();
+  lines.forEach(l => { if (!byDate.has(l.date)) byDate.set(l.date, []); byDate.get(l.date).push(l); });
+  const nextMon = dmYmd(dmNextMonday(today));
+  const groups = new Map();                          // 名前 → { days:[{ ymd, block }] }（担当する最初の日が早い順）
+  const unassigned = [], warnings = [];
+  if (ics) warnings.push('終日予定の運転手指定が使えないため、曜日割当で振り分けました（.ics で読み込んでいるため）');
+
+  for (let dt = dmDate(from); dmYmd(dt) <= to; dt = dmAddDays(dt, 1)) {
+    const ymd = dmYmd(dt), dow = dt.getDay(), weekend = dow === 0 || dow === 6;
+    const dayLines = byDate.get(ymd) || [];
+    const evLines = dayLines.filter(l => l.kind !== 'skip');   // 祝日の行（【○○の日】）を除いた行
+    let texts;
+    if (weekend) {
+      if (!evLines.length) continue;                 // 土日は、表に予定の行がある日だけ
+      texts = dayLines.map(l => dmLineText(l.raw));
+    } else if (dayLines.length) {
+      texts = dayLines.map(l => dmLineText(l.raw));  // 祝日・休暇・読めない行も、表に書いてあるとおり
+    } else if (dmIsClosed(ymd)) {
+      continue;                                      // 年末年始の閉庁日で表が空の日は出さない（2026-12-22 利用者）
+    } else if (!inSheet.has(ymd.slice(0, 7))) {
+      texts = ['⚠表に未記入'];
+      warnings.push(`⚠ ${dmDayLabel(ymd)}：表に未記入です（翌月分がまだ表にないなど）`);
+    } else if (holidays.has(ymd)) {
+      texts = ['【祝日】'];
+    } else {
+      texts = ['通常どおり'];
+    }
+    const block = dmDayBlock(ymd, texts);
+    // 運転手：平日は終日予定の名前 → 曜日割当（「運転手なし」「※…」の日も曜日割当の人に入れる）。土日は終日予定の名前だけ
+    const dir = directives.get(ymd);
+    const r = dmResolveDriver(dir?.name ? { name: dir.name } : null, weekend ? 5 : dow - 1, cfg);
+    if (r.type === 'name') {
+      if (!groups.has(r.name)) groups.set(r.name, []);
+      groups.get(r.name).push({ ymd, block });
+    } else {
+      unassigned.push(block);
+      warnings.push(r.reason === 'weekend'
+        ? `⚠ ${dmDayLabel(ymd)}：担当の運転手が決まっていません（カレンダーに終日予定「○○運転手」を入れてください）`
+        : `⚠ ${dmDayLabel(ymd)}：担当の運転手が決まっていません（${r.reason}です。🚗担当運転手の設定を確認してください）`);
+    }
+  }
+
+  const drivers = [...groups].map(([name, days]) => {
+    const thisWeek = days.some(x => x.ymd < nextMon), nextWeek = days.some(x => x.ymd >= nextMon);
+    const heading = thisWeek && nextWeek ? '【今週・来週の予定】' : nextWeek ? '【来週の予定】' : '【今週の予定】';
+    return { name, days: days.length, text: [`${name}運転手`, heading, ...days.map(x => x.block)].join('\n') };
+  });
+  return {
+    drivers, warnings,
+    unassigned: unassigned.length ? ['⚠担当が決まっていない日', ...unassigned].join('\n') : '',
+    all: drivers.map(x => x.text).join('\n\n'),
+  };
+}
+
 // ── app.js ──
+
 
 
 
@@ -4024,6 +4208,12 @@ for (const b of Object.values(EV_XF)) {
 
 
 const CHANGELOG = [
+  {
+    version: '1.27.0', date: '2026-12-22',
+    changes: [
+      { type: 'feature', text: '【テスト運用中】「📋 行事予定表の突き合わせ」の下に「💬 運転手へのLINEメモ」を足しました。読み込んだ行事予定表から、運転手ごとに「○○運転手」「【今週・来週の予定】」「・18日（金）…」の形の文章を作り、コピーして LINE に貼れます。期間は初め「今日の翌日〜来週の金曜」で、画面で直せます。運転手は Excel の出力と同じく、終日予定「○○運転手」と曜日割当で振り分けます。担当の決まらない土日や、表にまだない日は警告で知らせます。表の中身とメモは保存しません' },
+    ],
+  },
   {
     version: '1.26.0', date: '2026-12-10',
     changes: [
@@ -6294,6 +6484,14 @@ function parseDriverDirective(title) {
   if (mName && mName[1].trim()) return { type: 'name', name: mName[1].trim() };
   return null;
 }
+// ⚙設定の🚗担当運転手（月〜金の割当と名前）を読む。Excel 出力と LINEメモ（v1.27.0）で共用
+//   戻り値 { names:[月〜金の名前（なしは ''）], raw:[月〜金の割当 'MW'|'TF'|''] }（dmResolveDriver に渡す形）
+function readDriverConfig() {
+  const nameMW = (document.getElementById('driverNameMW')?.value || '').trim();
+  const nameTF = (document.getElementById('driverNameTF')?.value || '').trim();
+  const raw = Array.from({length:5}, (_,d) => document.getElementById('driverDay'+d)?.value ?? 'MW');
+  return { raw, names: raw.map(v => v === 'MW' ? nameMW : v === 'TF' ? nameTF : '') };
+}
 function extractAssemblyAgenda(desc) {
   if (!desc) return [];
   const items = [];
@@ -6675,14 +6873,7 @@ async function exportExcel(opts = {}) {
   const evList   = drv ? drv.events   : fetchedEvents;   // 通常は取得済みの予定（従来どおり）
   const holidays = drv ? drv.holidays : icsHolidays;
 
-  const driverNameMW = (document.getElementById('driverNameMW')?.value || '').trim();
-  const driverNameTF = (document.getElementById('driverNameTF')?.value || '').trim();
-  const driverDayRaw = Array.from({length:5}, (_,d) => document.getElementById('driverDay'+d)?.value ?? 'MW');
-  const driverDays = driverDayRaw.map(v => {
-    if (v === 'MW') return driverNameMW;
-    if (v === 'TF') return driverNameTF;
-    return '';
-  });
+  const { names: driverDays, raw: driverDayRaw } = readDriverConfig();
 
   function getNextBizDay(holidays) {
     const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+1);
@@ -6927,29 +7118,9 @@ async function exportExcel(opts = {}) {
       const mo = dt.getMonth() + 1, da = dt.getDate();
       if ((mo === 12 && da >= 29) || (mo === 1 && da <= 3)) closedWeekdays.add(d);
     }
-    // A-1: 終日予定でその日の運転手欄を上書きする辞書を構築（名前差し替え／自由文／非表示）
-    const overrideDriver = {};       // 名前の差し替え（「○○運転手」）
-    const overrideDriverText = {};   // ※以降の自由文（そのまま表示）
-    const noDriverDays = new Set();  // その日は運転手欄を出さない（上司の休暇等）
-    evList.forEach(ev => {
-      if (ev.start?.dateTime) return; // 終日のみ対象
-      const ymd = ev.start?.date;
-      if (!ymd) return;
-      const evDt = new Date(ymd + 'T00:00:00');
-      // 当週内の日付か（d=5:土, d=6:日 も対象。土日は運転手対応の注記に使う）
-      for (let d = 0; d < 7; d++) {
-        const dt = new Date(wStart); dt.setDate(wStart.getDate()+d);
-        if (evDt.getFullYear() === dt.getFullYear() &&
-            evDt.getMonth() === dt.getMonth() &&
-            evDt.getDate() === dt.getDate()) {
-          const dir = parseDriverDirective(ev.summary);
-          if (!dir) continue;
-          if (dir.type === 'hide')      noDriverDays.add(d);
-          else if (dir.type === 'text') overrideDriverText[d] = dir.text;
-          else                          overrideDriver[d] = dir.name;
-        }
-      }
-    });
+    // A-1: 終日予定でその日の運転手欄を上書きする（名前差し替え／自由文／非表示）。
+    // v1.27.0（CODE_TASK_21）：決め方を driver-memo.js の dmCollectDirectives・dmResolveDriver に切り出し、LINEメモと共用（結果は従来と同じ）
+    const driverDirs = dmCollectDirectives(evList, parseDriverDirective);
     // 曜日ごとの判定結果を処理ログに残す（「なぜこの曜日の運転手が出ないか」を後から追えるように）
     const driverJudge = [];      // 全曜日の判定（詳細表示用）
     const driverMissing = [];    // 祝日・閉庁以外の理由で出なかった曜日（通常表示で警告）
@@ -6957,19 +7128,20 @@ async function exportExcel(opts = {}) {
     for (let d = 0; d < 5; d++) {
       // 祝日 or 閉庁日は非表示
       if (holidayWeekdays.has(d) || closedWeekdays.has(d)) { driverJudge.push(`${DOW5[d]}=非表示（${holidayWeekdays.has(d) ? '祝日' : '年末年始'}）`); continue; }
+      const dt = new Date(wStart); dt.setDate(wStart.getDate()+d);
+      const r = dmResolveDriver(driverDirs.get(toDateStr(dt)), d, { names: driverDays, raw: driverDayRaw });
       // 「運転手なし」指定の日は非表示（他の指定より優先）
-      if (noDriverDays.has(d)) { driverJudge.push(`${DOW5[d]}=非表示（終日予定で運転手なし指定）`); driverMissing.push(`${DOW5[d]}：終日予定で「運転手なし」が指定されています`); continue; }
+      if (r.type === 'hide') { driverJudge.push(`${DOW5[d]}=非表示（終日予定で運転手なし指定）`); driverMissing.push(`${DOW5[d]}：終日予定で「運転手なし」が指定されています`); continue; }
       // ※以降の自由文はそのまま表示。指定がなければ従来どおり「*名前運転手」
-      let label = overrideDriverText[d];
+      let label = r.type === 'text' ? r.text : '';
       if (!label) {
-        const name = overrideDriver[d] || driverDays[d];
-        if (!name) {
-          const reason = driverDayRaw[d] === '' ? '曜日割当が「なし」' : '名前が未入力';
+        if (r.type === 'missing') {
+          const reason = r.reason;
           driverJudge.push(`${DOW5[d]}=非表示（${reason}）`);
           driverMissing.push(`${DOW5[d]}：${reason}のため出力していません（🚗担当運転手の設定を確認してください）`);
           continue;
         }
-        label = '*' + name + '運転手';
+        label = '*' + r.name + '運転手';
       }
       driverJudge.push(`${DOW5[d]}=${label}`);
       setC(ro+3, DCOLS[d], label, XF.cIn);
@@ -7424,10 +7596,12 @@ async function exportExcel(opts = {}) {
     [{ tr: satRow, d: 5 }, { tr: sunRow, d: 6 }].forEach(({ tr, d }) => {
       const c = cells[tr]?.[2];
       if (!(c && c.v)) return;
+      const dt = new Date(wStart); dt.setDate(wStart.getDate()+d);
+      const r = dmResolveDriver(driverDirs.get(toDateStr(dt)), d, { names: driverDays, raw: driverDayRaw });   // 土日（d=5・6）は終日予定の指定だけを見る
       let note;
-      if (noDriverDays.has(d))            note = null;                                   // 「運転手なし」
-      else if (overrideDriverText[d])     note = '※' + overrideDriverText[d];            // 「※〜」の自由文
-      else if (overrideDriver[d])         note = `※${overrideDriver[d]}運転手対応`;       // 「○○運転手」→ 実名
+      if (r.type === 'hide')              note = null;                                   // 「運転手なし」
+      else if (r.type === 'text')         note = '※' + r.text;                           // 「※〜」の自由文
+      else if (r.type === 'name')         note = `※${r.name}運転手対応`;                  // 「○○運転手」→ 実名
       else                                note = '※○○運転手対応';                        // 指定なしは従来どおり
       if (note) setC(tr, 2, String(c.v) + '\n' + note, XF.none);
     });
@@ -7748,6 +7922,8 @@ async function smOnFile(input) {
   input.value = '';                                   // 同じファイルを選び直しても読めるように
   if (!f) return;
   smSheet = null;
+  smFileInfo = null;
+  dmClear();                                          // v1.27.0：表を選び直したら、前の表で作ったメモを消す
   document.getElementById('smRunBtn').disabled = true;
   document.getElementById('smResult').hidden = true;
   smRenderRead(null);
@@ -7757,11 +7933,13 @@ async function smOnFile(input) {
     const sheet = smParseSheet(cells, maxRow);
     if (sheet.error) { setLog('logSchedule', '行事予定表の形式ではないようです（表題「令和○年○月」が見つかりません）', 'err'); return; }
     smSheet = sheet;
+    smFileInfo = { name: f.name, at: new Date() };   // v1.27.0：LINEメモの「使う表」に出す（変数に持つだけ）
     const n = sheet.months.reduce((a, m) => a + m.count, 0);
     const note = sheet.warnings.length ? '　⚠ ' + sheet.warnings.join('／') : '';
     setLog('logSchedule', `✓ ${sheet.months.map(m => m.month + '月').join('・')}（${n}件）を読み込みました。「照合する」を押してください${note}`, sheet.warnings.length ? 'err' : 'ok');
     document.getElementById('smRunBtn').disabled = false;
     smRenderRead(sheet);
+    dmRender();
   } catch (e) {
     console.error(e);
     setLog('logSchedule', 'xlsx として読めませんでした（ファイルが壊れているか、Excel のファイルではないようです）', 'err');
@@ -7961,6 +8139,110 @@ function smHowHtml(days, nSkips, allDay) {
 }
 // 表から読み取った内容（v1.25.0・見本の案A）：読み込んだ直後から見られる閉じた欄。月ごとに表の全行（空行を除く）を日付順に、
 // 「日付」「原文の1行」「読み取った結果」で並べる。今日より前の行には「照合の対象外（過去）」と添える。表の中身は画面に出すだけで保存しない
+// ── 💬 運転手へのLINEメモ（v1.27.0・CODE_TASK_21。指示書の中の題は20・テスト運用中・見本の案A） ──
+// 計算は src/review/driver-memo.js。ここは画面（期間・カレンダーを取る・結果を出す・コピー）だけ。
+// 材料は読み込んだ行事予定表（smSheet）。カレンダーは運転手の割り振り（終日予定「○○運転手」）と祝日を知るためだけに使う。
+// 表の中身・メモは変数に持つだけで、localStorage にもファイルにも保存しない。LINE への送信はしない（クリップボードへのコピーだけ）
+let smFileInfo = null;      // 読み込んだ表 { name:ファイル名, at:読み込んだ時刻 }
+let dmLast = null;          // 作ったメモ（コピーのボタンと対応。dmBuildMemo の戻り値）
+// 期間の初期値（翌日〜来週の金曜）。直した値は保存しない
+function dmInit() {
+  const p = dmDefaultPeriod(new Date());
+  document.getElementById('dmFrom').value = p.from;
+  document.getElementById('dmTo').value = p.to;
+  dmRender();
+}
+function dmClear() {
+  dmLast = null;
+  const el = document.getElementById('dmResult');
+  if (el) { el.hidden = true; el.innerHTML = ''; }
+  setLog('logMemo', '', '');
+}
+// 表を読み込んだか・期間が正しいかで、説明とボタンを切り替える
+function dmRender() {
+  const from = document.getElementById('dmFrom').value, to = document.getElementById('dmTo').value;
+  document.getElementById('dmFromDow').textContent = from ? `（${DAYS_JA[new Date(from + 'T00:00:00').getDay()]}）` : '';
+  document.getElementById('dmToDow').textContent = to ? `（${DAYS_JA[new Date(to + 'T00:00:00').getDay()]}）` : '';
+  const ready = !!smSheet;
+  document.getElementById('dmIdle').hidden = ready;
+  document.getElementById('dmHint').hidden = !ready;
+  const src = document.getElementById('dmSrc');
+  src.hidden = !ready;
+  if (ready && smFileInfo) {
+    const t = smFileInfo.at;
+    src.innerHTML = `使う表：<b>${escHtml(smFileInfo.name)}</b>（${t.getHours()}:${pad(t.getMinutes())} に読み込み）`;
+  }
+  const bad = !from || !to || from > to;
+  document.getElementById('dmBtn').disabled = !ready || bad;
+  if (ready && from && to && from > to) setLog('logMemo', '開始日が終了日より後です', 'err');
+  else if (document.getElementById('logMemo').textContent === '開始日が終了日より後です') setLog('logMemo', '', '');
+}
+async function dmMake() {
+  if (!smSheet) return;
+  const from = document.getElementById('dmFrom').value, to = document.getElementById('dmTo').value;
+  if (!from || !to || from > to) { dmRender(); return; }
+  const btn = document.getElementById('dmBtn');
+  btn.disabled = true;
+  dmClear();
+  setLog('logMemo', '予定を取得しています…', '');
+  try {
+    // 期間の予定を取り直す（終日予定の運転手指定と祝日を見るため）。取り方は突き合わせと同じで、通常の出力の予定には触れない
+    const start = new Date(from + 'T00:00:00'), end = new Date(to + 'T00:00:00');
+    end.setDate(end.getDate() + 1);
+    const { events, holidays } = await loadEventsRange(start, end);
+    const ics = inputMode !== 'api';                  // .ics は終日予定を読み捨てているので、運転手指定は使えない
+    dmLast = dmBuildMemo({
+      from, to, today: new Date(), lines: smSheet.lines, months: smSheet.months, holidays, ics,
+      directives: ics ? new Map() : dmCollectDirectives(events, parseDriverDirective),
+      cfg: readDriverConfig(),
+    });
+    dmRenderResult();
+    setLog('logMemo', dmLast.drivers.length ? '' : 'この期間に担当する運転手がいませんでした', dmLast.drivers.length ? '' : 'err');
+  } catch (e) {
+    console.error(e);
+    setLog('logMemo', e.authExpired
+      ? 'ログインの有効期限が切れました。② 期間の「📅 予定を取得」を押すと再ログインできます。そのあと、もう一度押してください'
+      : 'エラー：' + e.message, 'err');
+  } finally {
+    dmRender();
+  }
+}
+function dmRenderResult() {
+  const el = document.getElementById('dmResult');
+  const m = dmLast;
+  if (!m) return;
+  const rows = t => Math.min(Math.max(t.split('\n').length + 1, 4), 20);
+  const warn = m.warnings.length
+    ? `<div class="dm-warn"><b>⚠ 確認してください</b>${m.warnings.map(w => `<div>${escHtml(w)}</div>`).join('')}</div>` : '';
+  const drivers = m.drivers.map((d, i) => `<div class="dm-drv"><div class="dm-drv-head">${escHtml(d.name)}運転手<span class="dm-cnt">${d.days}日</span>`
+    + `<button type="button" class="btn btn-secondary btn-sm" onclick="dmCopy(${i}, this)">📋 コピー</button></div>`
+    + `<textarea class="dm-text" readonly rows="${rows(d.text)}">${escHtml(d.text)}</textarea></div>`).join('');
+  const unset = m.unassigned
+    ? `<div class="dm-unset"><b>${escHtml(m.unassigned.split('\n')[0])}</b>（コピーには入りません）\n${escHtml(m.unassigned.split('\n').slice(1).join('\n'))}</div>` : '';
+  const all = m.drivers.length
+    ? `<div class="dm-all"><button type="button" class="btn btn-secondary btn-sm" onclick="dmCopy('all', this)">📋 すべてコピー</button></div>` : '';
+  el.innerHTML = warn + drivers + unset + all;
+  el.hidden = false;
+}
+// クリップボードへ。書けない環境では、文字を選んだ状態にして Ctrl+C を頼む
+async function dmCopy(i, btn) {
+  if (!dmLast) return;
+  const text = i === 'all' ? dmLast.all : dmLast.drivers[i]?.text;
+  if (!text) return;
+  const label = btn.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = '✓ コピーしました';
+    setTimeout(() => { btn.textContent = label; }, 1500);
+  } catch (e) {
+    const box = i === 'all' ? null : btn.closest('.dm-drv')?.querySelector('textarea');
+    if (box) { box.focus(); box.select(); }
+    setLog('logMemo', i === 'all'
+      ? 'コピーできませんでした。運転手ごとの欄で文字を選んで Ctrl+C でコピーしてください'
+      : 'コピーできませんでした。欄の文字を選んだので、Ctrl+C でコピーしてください', 'err');
+  }
+}
+
 function smRenderRead(sheet) {
   const el = document.getElementById('smRead');
   if (!el) return;
@@ -8715,6 +8997,7 @@ renderDandoriLists();   // 初期値に足した語があれば、ここで編�
 renderDandoriLinkUI();
 renderDriverPeriod();
 renderDriverBadgeUI();
+dmInit();
 updateApiSetupHint();
 ['calSelect', 'calSelect2', 'calSelect3'].forEach(id => document.getElementById(id)?.addEventListener('change', updateCalSummary));
 updateCalSummary();
@@ -8890,6 +9173,9 @@ window.smSetFilter = smSetFilter;   // v1.26.0：結果画面のカード・チ�
 window.smSetSkip = smSetSkip;
 window.smClearSkips = smClearSkips;
 window.smCopy = smCopy;
+window.dmRender = dmRender;   // v1.27.0：運転手へのLINEメモ
+window.dmMake = dmMake;
+window.dmCopy = dmCopy;
 window.setWeekCount  = setWeekCount;
 window.copyProcessLog = copyProcessLog;
 window.toggleDetailLogs = toggleDetailLogs;
